@@ -154,17 +154,17 @@ The keymap uses QMK's default timing plus three features. This was a choice on 2
 #define PERMISSIVE_HOLD_PER_KEY
 #define CHORDAL_HOLD
 #define TAPPING_TERM 250
-#define FLOW_TAP_TERM 150
-#define SHIFT_FLOW_TAP_TERM 100
+#define FLOW_TAP_TERM 200
+#define SHIFT_FLOW_TAP_TERM 150
 ```
 
-`TAPPING_TERM` is 250 ms, QMK's starting point for home-row mods and the old Kaleidoscope hold timeout (`QUICK_TAP_TERM` follows it). The three values are starting values until the typing profile (below) gives Etienne's own. Permissive Hold makes a mod-tap a hold when another key is pressed and released inside it. QMK's documentation says Chordal Hold is meant to be used with Permissive Hold or Hold On Other Key Press, and without one of them it adds nothing for opposite-hand chords. Flow Tap keeps the home-row modifiers from firing while typing. Flow Tap is not a copy of the Qukeys minimum prior interval: it is off during some modifier chords and while a tap-hold is undecided. `is_flow_tap_key()` in `tap_hold.c` is QMK's default set (letters, space, `.`, `,`, `;`, `/`) plus the digits and the key that types `-`, so a fast `10-5` on the numbers layer never triggers a mod or F13.
+`TAPPING_TERM` is 250 ms, QMK's starting point for home-row mods and the old Kaleidoscope hold timeout (`QUICK_TAP_TERM` follows it). The three values come from the typing profile of 2026-12-10 (below). Permissive Hold makes a mod-tap a hold when another key is pressed and released inside it. QMK's documentation says Chordal Hold is meant to be used with Permissive Hold or Hold On Other Key Press, and without one of them it adds nothing for opposite-hand chords. Flow Tap keeps the home-row modifiers from firing while typing. Flow Tap is not a copy of the Qukeys minimum prior interval: it is off during some modifier chords and while a tap-hold is undecided. `is_flow_tap_key()` in `tap_hold.c` is QMK's default set (letters, space, `.`, `,`, `;`, `/`) plus the digits and the key that types `-`, so a fast `10-5` on the numbers layer never triggers a mod or F13.
 
 The tap-hold code lives in `tap_hold.c` in the keymap folder, not in `keymap.c`, so the host tests can compile it on its own. `PERMISSIVE_HOLD_PER_KEY` keeps Permissive Hold on for every key except tap-hold keys in a same-hand roll, as described below.
 
 ### Shift Flow Tap window
 
-The Shift mod-taps (`u` and `h` on the base layer, `4` and `7` on the numbers layer) get their own, shorter Flow Tap window, `SHIFT_FLOW_TAP_TERM` (100 ms), through `get_flow_tap_term()` in `tap_hold.c`. Shift right after a letter is ordinary typing (`word?`), so a Shift key pressed after that window is free to be a hold, while a Shift key pressed inside it is a tap: a roll such as `he` or `tE` must not give a capital.
+The Shift mod-taps (`u` and `h` on the base layer, `4` and `7` on the numbers layer) get their own, shorter Flow Tap window, `SHIFT_FLOW_TAP_TERM` (150 ms), through `get_flow_tap_term()` in `tap_hold.c`. Shift right after a letter is ordinary typing (`word?`), so a Shift key pressed after that window is free to be a hold, while a Shift key pressed inside it is a tap: a roll such as `he` or `tE` must not give a capital.
 
 A Shift mod-tap that settles as a tap sends its letter once on press and ignores the release (`tap_hold_process_record()`, a one-shot tap). Earlier, with Flow Tap on `p`, typing `word?` at speed gave `ppp/`: the Shift key followed a letter within 150 ms, Flow Tap settled it as a tap, and macOS key repeat typed more `p` while the key stayed down. The one-shot tap puts no key down, so nothing repeats. The cost: holding `u` or `h` no longer auto-repeats.
 
@@ -174,7 +174,7 @@ The Qukeys values in `Model100.ino`, kept for reference:
 |---|---|---|
 | `setHoldTimeout` | 250 | `TAPPING_TERM 250` |
 | `setEnableOppositeHandsRule(true)` | on | `CHORDAL_HOLD` |
-| `setMinimumPriorInterval` | 150 | `FLOW_TAP_TERM 150`, and `SHIFT_FLOW_TAP_TERM 100` for the Shift keys |
+| `setMinimumPriorInterval` | 150 | `FLOW_TAP_TERM 200`, and `SHIFT_FLOW_TAP_TERM 150` for the Shift keys |
 | `setOverlapThreshold` | 60% | `PERMISSIVE_HOLD_PER_KEY`, nearest, not identical |
 | `setMinimumHoldTime` | 100 | none |
 | `setMaxIntervalForTapRepeat` | 300 | no, QMK default `QUICK_TAP_TERM` (200) |
@@ -198,7 +198,23 @@ The base layer's home-row mods are `a o e u` (Ctrl, Alt, Cmd, Shift) and `h t n 
 qmk compile -kb keyboardio/model100 -km eirvandelden -e TYPING_PROFILE=yes
 ```
 
-Flash it, run `qmk console` with its output saved outside this repository, type the practice text, flash the default build back, and run `bin/typing-profile` on the log. It maps each matrix position to a hand and finger and prints, per finger, the gaps between key presses (pauses of a second or longer left out), how long a key overlaps the earlier key still down (rolls), and how long single taps stay down. It then suggests `TAPPING_TERM` (2.5 times the 90th percentile tap length, 150–300 ms), `FLOW_TAP_TERM` (the 75th percentile gap, 80–200 ms) and `SHIFT_FLOW_TAP_TERM` (the median gap, at most `FLOW_TAP_TERM`). Delete the raw log afterwards; only the summary statistics belong in this repository. The Ruby tests run with `ruby -Ilib -Itest -e 'ARGV.each { |file| require File.expand_path(file) }' test/typing_profile/*_test.rb`.
+Flash it, run `qmk console` with its output saved outside this repository, type the practice text, flash the default build back, and run `bin/typing-profile` on the log. It maps each matrix position to a hand and finger and prints, per finger, the gaps between key presses (pauses of a second or longer left out), how long a key overlaps the earlier key still down (rolls), and how long single taps stay down. It then suggests `TAPPING_TERM` (2.5 times the 90th percentile tap length, 150–300 ms), `FLOW_TAP_TERM` (the 75th percentile gap, 80–200 ms) and `SHIFT_FLOW_TAP_TERM` (the median gap, at most `FLOW_TAP_TERM`). Delete the raw log afterwards; only the summary statistics belong in this repository.
+
+### Profile of 2026-12-10
+
+Recorded on the layout with the mods on row 1, so the home-row letters were plain keys; 5,013 key events.
+
+| Measure (home-row fingers) | Median | 90th percentile |
+|---|---|---|
+| Gap between key presses | 118–158 ms | 210–479 ms |
+| Overlap of a key with the earlier key still down | 31–62 ms | 92–150 ms |
+| Tap length | 114–142 ms | 141–204 ms |
+
+The script suggested 300 / 200 / 150 ms. `TAPPING_TERM` 300 and `FLOW_TAP_TERM` 200 are its clamp limits, not measurements. The chosen values are `TAPPING_TERM` 250 (every home-row finger releases a tap within 204 ms at the 90th percentile), `FLOW_TAP_TERM` 200 (more of the 118–158 ms letter gaps fall inside it) and `SHIFT_FLOW_TAP_TERM` 150 (the median gap).
+
+The timestamps come in steps of about 30 ms: 59% of the gaps lie within 2 ms of a multiple of 30 ms, and no gap lies between 11 and 20 ms. Key events reach the firmware in batches, so every value above has about 30 ms of error. The firmware sees the same batches in daily use.
+
+The Ruby tests run with `ruby -Ilib -Itest -e 'ARGV.each { |file| require File.expand_path(file) }' test/typing_profile/*_test.rb`.
 
 ## Lights
 

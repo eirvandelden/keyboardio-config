@@ -4,10 +4,10 @@
 #define CHORDAL_HOLD
 #undef TAPPING_TERM
 #define TAPPING_TERM 250
-#define FLOW_TAP_TERM 150
+#define FLOW_TAP_TERM 200
 // Flow Tap time for the Shift mod-taps, shorter than FLOW_TAP_TERM so a
 // deliberate Shift right after a letter still works.
-#define SHIFT_FLOW_TAP_TERM 100
+#define SHIFT_FLOW_TAP_TERM 150
 
 // The LED key cycles solid colour (always built in), breathing, rainbow wave,
 // and the keymap's own lights-off and 5-second key-press fade effects.

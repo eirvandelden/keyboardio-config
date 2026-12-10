@@ -243,7 +243,7 @@ TEST_F(TapHold, PlainKeyThenModTapIsNotARoll) {
   idle_for(1000);
   key_h.press();
   run_one_scan_loop();
-  idle_for(160);
+  idle_for(FLOW_TAP_TERM + 10);
   key_c.press();
   run_one_scan_loop();
   idle_for(10);
