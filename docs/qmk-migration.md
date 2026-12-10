@@ -36,10 +36,10 @@ The bootloader (Keyboardio's DAPBoot) stays untouched. QMK is flashed after it, 
 Do this before flashing QMK.
 
 1. Build the current Kaleidoscope firmware and keep the `.bin` outside this repository. Build it from commit `1ee038c` of this repository (the last one before the availability light, which was never flashed), against my fork at `~/Developer/Kaleidoscope`, in the Arduino IDE. It was built on 2026-10-02 with the `arduino-cli` that comes with the Arduino IDE (`keyboardio:gd32` 1.99.9, whose `Kaleidoscope` and `Kaleidoscope-Qukeys` libraries link to the fork) and kept as `~/Documents/keyboardio/model100-kaleidoscope-1ee038c.bin` (SHA-256 `c6d9e223bac5d8d183056e1691886d66d6a6c2b95a57fbef0075c8e17874ebd1`). It contains the opposite-hands rule and no availability light.
-2. Confirm `Chrysalis_Keyboardio-Model-100_layout.json` in this repository matches what is on the keyboard. Export again from Chrysalis if in doubt, and commit it.
-3. Expect the saved settings area to be overwritten. QMK and Kaleidoscope both keep settings in the same flash. After going back, import the layout JSON in Chrysalis again.
+2. The Chrysalis layout export and the parity tool are gone from this repository (the QMK keymap is the one copy). If you go back, the keyboard needs a layout in Chrysalis again: export one from a Kaleidoscope build, or rebuild it from `keymap.c`.
+3. Expect the saved settings area to be overwritten. QMK and Kaleidoscope both keep settings in the same flash.
 
-Going back (not tried yet): hold `Prog`, plug in, and flash the kept `.bin` with `dfu-util -d 3496:0005 -a 0 -R -D ~/Documents/keyboardio/model100-kaleidoscope-1ee038c.bin` (the command QMK runs in step 4), or upload from the Arduino IDE as before. Then import `Chrysalis_Keyboardio-Model-100_layout.json` in Chrysalis, which restores the settings area QMK overwrote.
+Going back (not tried yet): hold `Prog`, plug in, and flash the kept `.bin` with `dfu-util -d 3496:0005 -a 0 -R -D ~/Documents/keyboardio/model100-kaleidoscope-1ee038c.bin` (the command QMK runs in step 4), or upload from the Arduino IDE as before. Then set the layout up in Chrysalis again, because QMK overwrote the settings area.
 
 ## Step 2: install the QMK tools
 
@@ -144,9 +144,7 @@ Key positions do not carry over by number. Kaleidoscope's left hand runs `r0c0`â
 
 ### The keymap
 
-The keymap is `keyboards/keyboardio/model100/keymaps/eirvandelden/keymap.c`. It started as a script-generated draft, and `bin/keymap-parity` found no difference from the Chrysalis export. That file is the one copy of the keymap. Its `LAYOUT` grids follow the port's physical key order.
-
-`bin/keymap-parity` reads the Chrysalis JSON, runs `qmk c2json --no-cpp` and `qmk info`, and lists every key whose meaning differs. Two differences are accepted: the Spotlight key (Cmd+Space instead of `0x2A2`) and transparent keys on the base layer (no key). It can be removed together with Chrysalis.
+The keymap is `keyboards/keyboardio/model100/keymaps/eirvandelden/keymap.c`. It started as a script-generated draft that matched the Chrysalis export key for key, apart from the Spotlight key (Cmd+Space instead of `0x2A2`) and transparent keys on the base layer (no key). That file is the one copy of the keymap. Its `LAYOUT` grids follow the port's physical key order.
 
 ## Dual-use timing
 
