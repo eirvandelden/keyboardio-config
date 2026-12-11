@@ -10,7 +10,7 @@ Etienne starts every herdr-app and Zed shortcut with the `;` leader (`; space` o
 
 ## Proposed outcome
 
-- On the Model 100 either pinky starts a shortcut from the home row: a held outer home-row key sends F13, and F13 is the leader in herdr-app and Zed. Hold the left one and tap space to open Space finder. The Mac keyboards get the same from their home-row pinky keys.
+- On the Model 100 either pinky starts a shortcut from the home row: a held outer home-row key sends F13, and F13 is the herdr-app leader. Hold the left one and tap space to open Space finder. The Mac keyboards get the same from their home-row pinky keys. Zed keeps `;` as its leader, and neovim moves its leader from Space to `;`, so both editors share one leader and Etienne relearns less.
 - Tapping those keys still types what they type today: `(` and `-` on the Model 100, Caps Lock and `-` on the Jomaa and the built-in keyboard.
 - The Model 100 home-row mods sit on the home row (`a o e u` / `h t n s`), and NUMBERS has its digits on the home row with the same mods.
 - The tap-hold timing comes from a recording of Etienne's own typing, so fast typing gives letters and deliberate holds give mods.
@@ -19,7 +19,7 @@ Etienne starts every herdr-app and Zed shortcut with the `;` leader (`; space` o
 
 - Etienne, the only user of both repositories, on the Model 100 (QMK), the Jomaa Bluetooth keyboard and the MacBook built-in keyboard, with macOS software Dvorak.
 - keyboardio-config: the QMK keymap, `tap_hold.c`/`.h`, `config.h`, `rules.mk`, the host tests in `test/tap_hold/`, the parity tool and the Chrysalis files, `docs/qmk-migration.md`, a new typing-profile tool.
-- dotfiles: herdr-app `keys.json` and `test/herdr_app_keys_test.rb`, `GLOSSARY.md`, comments in `herdr-app/.config/herdr-app/scripts/hand-off-plan.sh` and `herdr-app/.local/share/herdr-app-pane/panes.rb`, `zed/.config/zed/keymap.json`, `packages.conf`, a new `karabiner` stow package.
+- dotfiles: herdr-app `keys.json` and `test/herdr_app_keys_test.rb`, `GLOSSARY.md`, comments in `herdr-app/.config/herdr-app/scripts/hand-off-plan.sh` and `herdr-app/.local/share/herdr-app-pane/panes.rb`, the neovim config (`neovim/.config/nvim/lua/config/options.lua`, `keymaps.lua`), `packages.conf`, a new `karabiner` stow package.
 
 ## Constraints
 
@@ -63,14 +63,17 @@ Phase 3 — dotfiles (PR 2):
 - A dotfiles worktree `semicolon-space-key` that commits a copy of the accepted plan in `docs/changes/semicolon-space-key/plan.md`.
 - `keys.json`: every `; ` prefix becomes `f13 `; the `; ;` → `send:;` binding goes. `test/herdr_app_keys_test.rb` follows.
 - `GLOSSARY.md`: **Leader** becomes the F13 key; **Leader category** and the terms that quote `; x` sequences follow. Every other place that quotes a `; x` sequence follows: the comments in `hand-off-plan.sh`, `panes.rb` and `test/herdr_app_keys_test.rb`, `agents/.agents/skills/dotfiles-maintenance/references/herdr-app-cores.md`, `agents/.agents/skills/plan/SKILL.md`.
-- `zed/.config/zed/keymap.json`: every `; ` prefix becomes `f13 `.
+- Neovim: the leader becomes `;` (`vim.g.mapleader` in `lua/config/options.lua`, which LazyVim loads before its plugins), and the `;` `<Nop>` reservation for herdr-app in `lua/config/keymaps.lua` goes.
 - Karabiner: `karabiner-elements` in `BREW_MACOS` and `karabiner` in `STOW` in `packages.conf`; a `karabiner` stow package that links the whole `~/.config/karabiner` directory (Karabiner replaces a symlinked file when it saves), with `automatic_backups/` gitignored. Its rules apply to the Jomaa and the built-in keyboard only: Caps Lock taps Caps Lock and holds F13; the `-` key (`quote`) taps `-` and holds F13. The Model 100 is set to `"ignore": true` under `devices`, so Karabiner does not grab its events.
 
 ## Out of scope
 
 - A new place for the parentheses (follow-up issue).
 - The rest of issue #13: the Kaleidoscope sketches, the Model 01 configuration, the way-back firmware, the Kaleidoscope fork.
-- The neovim leader (stays Space) and `.vimrc`.
+- The Zed keymap: Zed keeps its `; ` sequences.
+- `.vimrc`.
+- An F14 key.
+- A `terminal` section in herdr-app `keys.json` that passes F13 to programs.
 - NAVIGATION and MEDIA layers, including NAVIGATION's row-1 mod-taps (`LCTL_T(DV_GRV)`, `LGUI_T(DV_EQL)`, `LALT_T(DV_SLSH)`): that layer has its plain mods on the home row already.
 - `hidutil` and LaunchAgents.
 - Logging during everyday typing; the typing profile only runs in its debug build.
@@ -87,7 +90,7 @@ Phase 3 — dotfiles (PR 2):
 - Typing `word?` and `Hello` with home-row Shift gives `word?` and `Hello`.
 - Holding the left palm key and tapping the `e` position types `3`; typing `10-5` fast on NUMBERS gives `10-5`, with no mod and no F13.
 - In herdr-app, F13 then `t` opens a tab; `; t` typed in a terminal pane reaches the terminal as `; t`.
-- In Zed's vim normal mode, F13 then space opens the file finder.
+- In neovim normal mode, `; b d` deletes the buffer (today Space `b d`), and Space no longer starts a leader sequence.
 - On the Jomaa and the built-in keyboard, tapping Caps Lock toggles Caps Lock; holding it and tapping space opens Space finder; tapping the `-` key types `-`, holding it gives F13, and typing `well-known` at speed gives `well-known`.
 - The Model 100's own Caps Lock (NAVIGATION layer) still toggles Caps Lock.
 - `qmk compile -kb keyboardio/model100 -km eirvandelden` builds, and keyboardio-config holds no parity tool or Chrysalis file.
@@ -100,8 +103,8 @@ Phase 3 — dotfiles (PR 2):
 - The right F13 is a hold on `-` — "tap still gives - and hold gives f13".
 - The left F13 is a hold on `(`, mirroring the right — `(` keeps its place.
 - The parentheses move splits off into a new issue — "i still want a better location for parenthesis, but maybe not now".
-- Neovim keeps Space as its leader — herdr-app takes F13 inside its panes.
-- Zed moves to F13 — "I'm the only user of my dotfiles and keyboard config".
+- F13 is only the herdr-app leader — Etienne confirmed it in the main session (2026-12-11).
+- Neovim's leader moves from Space to `;`, and Zed keeps `;` — Etienne (2026-12-11): "move neovim and zed to ; as a leader, so i dont have to relearn as much". This replaces the earlier decisions "Neovim keeps Space" and "Zed moves to F13"; `;` is free in neovim once herdr-app moves to F13.
 - Tap-hold on the Jomaa and the built-in keyboard with Karabiner-Elements (new dependency, approved) — hidutil cannot tap-hold.
 - Caps Lock tap keeps Caps Lock on the Mac keyboards — no reason given.
 - Karabiner leaves out the Model 100 — its firmware already tap-holds; this replaces the earlier "remap every keyboard".
@@ -130,7 +133,7 @@ None.
 
 ### Domain terms
 
-- **Leader**: the key that starts every herdr-app and Zed shortcut sequence. Changes from `;` to F13 (dotfiles `GLOSSARY.md`).
+- **Leader**: the key that starts every herdr-app shortcut sequence. Changes from `;` to F13 (dotfiles `GLOSSARY.md`). Zed and neovim use `;` as their own leader.
 - **F13 key**: a base-layer `LT(0, kc)` key that types its symbol on a tap and holds F13 on a hold: `LPRN_F13` (r2c0, `(`) and `MINS_F13` (r2c13, `-`).
 - **Tap-hold key**: a mod-tap or a layer-tap. `tap_hold.c` checks it with a local `is_tap_hold(keycode)` (`IS_QK_MOD_TAP || IS_QK_LAYER_TAP`), because QMK's `is_mt_or_lt` is `static`. The roll rule now counts these, not only mod-taps.
 - **Home-row mod**: a mod-tap on base row 2 (`a` Ctrl, `o` Alt, `e` Cmd, `u` Shift / `h` Shift, `t` Cmd, `n` Alt, `s` Ctrl), or on NUMBERS row 2 with digits.
@@ -272,7 +275,7 @@ Karabiner (dotfiles, configuration): two complex-modification rules with a `devi
 - QMK core: `process_record_user`, `pre_process_record_user`, `LT()`, `tap_code16`, `register_code16`, `is_flow_tap_key`, `get_flow_tap_term`, Chordal Hold, Permissive Hold, the console (`CONSOLE_ENABLE`, `uprintf`, `qmk console`).
 - QMK host test framework through `bin/tap-hold-test`.
 - herdr-app `keys.json` live reload; escape hatch for a bad binding: `ctrl-alt-shift-escape`.
-- Zed keymap, Karabiner-Elements, Homebrew, GNU Stow.
+- Neovim (LazyVim), Karabiner-Elements, Homebrew, GNU Stow.
 - GitHub: the parentheses issue on eirvandelden/keyboardio-config, approved text:
 
   > Title: Find a better place for the parentheses
@@ -303,7 +306,7 @@ dotfiles (PR 2):
 
 - `docs/changes/semicolon-space-key/plan.md` (copy of the accepted plan).
 - `herdr-app/.config/herdr-app/keys.json`, `test/herdr_app_keys_test.rb`, `GLOSSARY.md`, `herdr-app/.config/herdr-app/scripts/hand-off-plan.sh`, `herdr-app/.local/share/herdr-app-pane/panes.rb`, `agents/.agents/skills/dotfiles-maintenance/references/herdr-app-cores.md`, `agents/.agents/skills/plan/SKILL.md`.
-- `zed/.config/zed/keymap.json`.
+- `neovim/.config/nvim/lua/config/options.lua`, `neovim/.config/nvim/lua/config/keymaps.lua`.
 - `packages.conf` (`BREW_MACOS`, `STOW`); `karabiner/.config/karabiner/karabiner.json` and `karabiner/.config/karabiner/.gitignore` (new stow package).
 
 ## Order of work
@@ -336,9 +339,9 @@ Phase 3 (dotfiles worktree `semicolon-space-key`):
 
 16. Commit the copy of the accepted plan.
 17. Change `test/herdr_app_keys_test.rb` to the `f13 ` sequences; run it, watch it fail; change `keys.json`; run it green.
-18. Update `GLOSSARY.md`, the script and test comments, the two skill files and the Zed keymap; `grep -rnE '`; (shift-)?[^`]+`' --exclude-dir=.worktrees --exclude-dir=.git .` lists every remaining hit, and each one must be a false positive, such as a closing backtick followed by `;`; verify Zed accepts `f13` sequences in its keymap (Zed reports keymap errors on load); stop and ask if it refuses.
+18. Update `GLOSSARY.md`, the script and test comments, the two skill files, and the neovim leader; `grep -rnE '`; (shift-)?[^`]+`' --exclude-dir=.worktrees --exclude-dir=.git .` lists every remaining hit, and each one must be a false positive, such as a closing backtick followed by `;`, or a description of Zed's or neovim's own `;` leader; check in neovim that `:lua print(vim.g.mapleader)` prints `;`, that `:map ;` lists no plugin mapping that shadows the leader, and that `; b d` deletes the buffer; stop and ask if a plugin takes `;`.
 19. Read the Jomaa vendor and product IDs (`hidutil list` or System Information) and the Model 100's IDs; write the `karabiner` package, its rules and `.gitignore`; add `karabiner-elements` to `BREW_MACOS` and `karabiner` to `STOW`; move any existing `~/.config/karabiner` aside, `stow karabiner`, then `brew install --cask karabiner-elements`; Etienne approves the driver and input monitoring.
-20. Check in herdr-app (F13 then `t` opens a tab; `; t` typed in a terminal pane reaches it) and Zed, and on the Jomaa and the built-in keyboard; record the evidence; review; deliver PR 2.
+20. Check in herdr-app (F13 then `t` opens a tab; `; t` typed in a terminal pane reaches it) and neovim, and on the Jomaa and the built-in keyboard; record the evidence; review; deliver PR 2.
 
 ## Risks
 
@@ -349,7 +352,7 @@ Phase 3 (dotfiles worktree `semicolon-space-key`):
 - The typing log is a keylogger: only a practice text, only the debug build, raw log deleted after analysis.
 - The host tests do not compile `keymap.c`; key positions and the `process_record_user` call are checked by `qmk compile` and the keyboard check.
 - Karabiner tap-hold is time-based and has no Chordal Hold; a fast `-` roll on the Mac keyboards may misfire. The acceptance criterion for `well-known` on the Jomaa guards it.
-- Zed may not accept `f13` in key sequences; step 18 checks it and stops if it does not.
+- A neovim plugin may map `;` itself and shadow the leader; step 18 checks `:map ;` and stops if one does. Neovim loses `;` (repeat `f`/`t`), which the herdr-app reservation already took.
 - A bad herdr-app binding can lock the window; `ctrl-alt-shift-escape` is the escape.
 - Ctrl+S remains at r3c6; nothing else is removed.
 
@@ -382,7 +385,7 @@ Phase 2:
 Phase 3:
 
 - herdr-app F13 sequences, `; ;` gone → `test/herdr_app_keys_test.rb` (updated expected sequences)
-- F13 then `t` opens a tab in herdr-app; `; t` typed in a terminal pane reaches the terminal; Zed F13 then space opens the file finder; no `; x` sequence left in the docs → check: manual and the step 18 grep, recorded with `delivery-evidence`
+- F13 then `t` opens a tab in herdr-app; `; t` typed in a terminal pane reaches the terminal; neovim `; b d` deletes the buffer; no `; x` sequence left in the docs → check: manual and the step 18 grep, recorded with `delivery-evidence`
 - Mac keyboards tap-hold, Model 100 excluded → check: Karabiner-EventViewer and typing on the Jomaa and the built-in keyboard, recorded with `delivery-evidence`
 
 Per changed file, the unit tests expected:
