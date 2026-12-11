@@ -27,7 +27,7 @@ The bootloader (Keyboardio's DAPBoot) stays untouched. QMK is flashed after it, 
 
 ## What I lose by leaving Kaleidoscope
 
-- Chrysalis. It speaks Kaleidoscope's Focus protocol, which QMK does not implement. The keymap moves into a C file in this repository. That matches how this repository already works, since the layout JSON is committed here anyway.
+- Chrysalis. It speaks Kaleidoscope's Focus protocol, which QMK does not implement. The keymap moves into a C file in this repository.
 - My opposite-hands change to Qukeys ([keyboardio/Kaleidoscope#1539](https://github.com/keyboardio/Kaleidoscope/pull/1539)) and the fork that carries it. QMK has the same behaviour built in as Chordal Hold. See below.
 - The availability light plugin. It is shelved and not flashed, so nothing is lost today. QMK's Raw HID could carry the same idea later.
 
