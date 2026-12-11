@@ -100,10 +100,11 @@ class TypingProfile
   end
 
   Press = Struct.new(
-    :down_at,    #: untyped
-    :up_at,      #: untyped
-    :finger,     #: untyped
-    :overlapped  #: untyped
+    :down_at,     #: untyped
+    :up_at,       #: untyped
+    :finger,      #: untyped
+    :overlapped,  #: untyped
+    :held         #: untyped
   )
 
   # One record per released key press, in press order.
@@ -121,9 +122,13 @@ class TypingProfile
     all.select(&:up_at)
   end
 
+  # Each press keeps the presses still down when it went down, in press order.
+  # Deleting the key before storing it moves a repeated press to the end.
   def press_down(open, key, time)
     open.each_value { |other| other.overlapped = true }
-    open[key] = Press.new(time, nil, FINGERS.fetch(key), !open.empty?)
+    press = Press.new(time, nil, FINGERS.fetch(key), !open.empty?, open.values)
+    open.delete(key)
+    open[key] = press
   end
 
   def gap_for(press, index)
@@ -134,8 +139,8 @@ class TypingProfile
   end
 
   # How long the press overlaps the earlier key that is still down.
-  def overlap_for(press, index)
-    holder = presses[0...index].reverse.find { |earlier| earlier.up_at > press.down_at }
+  def overlap_for(press, _index)
+    holder = press.held.reverse.find { |earlier| earlier.up_at.to_i > press.down_at }
     [ holder.up_at, press.up_at ].min - press.down_at if holder
   end
 
