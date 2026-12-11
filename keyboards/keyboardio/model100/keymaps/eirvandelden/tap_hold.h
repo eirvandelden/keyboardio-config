@@ -1,6 +1,18 @@
 #pragma once
 
+#include "keymap_extras/keymap_dvorak.h"
 #include "quantum.h"
 
+// LT() keeps only the low byte of its tap key, so `(` is stored as DV_9
+// and tap_hold_process_record() sends DV_LPRN.
+#define LPRN_F13 LT(0, DV_9)     // tap `(`, hold F13
+#define MINS_F13 LT(0, DV_MINS)  // tap `-`, hold F13
+
 // Call for every key event, in press order, from pre_process_record_user().
+// Counts mod-taps and layer-taps in a same-hand roll.
 void tap_hold_track_event(uint16_t keycode, keyrecord_t* record);
+
+// Call from process_record_user(). A held F13 key registers F13 until release;
+// a tapped F13 key or Shift mod-tap sends its character once and ignores the
+// release, so it cannot auto-repeat. False for those keys, true otherwise.
+bool tap_hold_process_record(uint16_t keycode, keyrecord_t* record);

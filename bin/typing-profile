@@ -1,0 +1,12 @@
+#!/usr/bin/env ruby
+# Reads a console log of the TYPING_PROFILE build from a file argument or
+# standard input and prints timing statistics and suggested tap-hold values.
+$LOAD_PATH.unshift File.expand_path("../lib", __dir__)
+require "typing_profile"
+
+begin
+  input = ARGV.first ? File.open(ARGV.first) : $stdin
+  puts TypingProfile.read(input).report
+rescue TypingProfile::Error, SystemCallError => error
+  abort "typing-profile: #{error.message}"
+end

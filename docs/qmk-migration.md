@@ -2,7 +2,7 @@
 
 This guide covers three things: how to put QMK on the Model 100, how to carry the current Chrysalis layout over, and which QMK features are worth opting into.
 
-Written 2026-09-25, updated 2026-10-08. The keymap in `keyboards/keyboardio/model100/keymaps/eirvandelden/keymap.c` was first flashed on 2026-10-02 and kept on 2026-10-05: it is the firmware on the keyboard. `bin/keymap-parity` finds no difference from `Chrysalis_Keyboardio-Model-100_layout.json` apart from the two accepted exceptions.
+Written 2026-09-25, updated 2026-12-10. The keymap in `keyboards/keyboardio/model100/keymaps/eirvandelden/keymap.c` was first flashed on 2026-10-02 and kept on 2026-10-05: it is the firmware on the keyboard. It no longer follows the Chrysalis layout: the parity tool and the Chrysalis files are removed, and the keymap is the one copy.
 
 ## Where QMK support stands
 
@@ -27,7 +27,7 @@ The bootloader (Keyboardio's DAPBoot) stays untouched. QMK is flashed after it, 
 
 ## What I lose by leaving Kaleidoscope
 
-- Chrysalis. It speaks Kaleidoscope's Focus protocol, which QMK does not implement. The keymap moves into a C file in this repository. That matches how this repository already works, since the layout JSON is committed here anyway.
+- Chrysalis. It speaks Kaleidoscope's Focus protocol, which QMK does not implement. The keymap moves into a C file in this repository.
 - My opposite-hands change to Qukeys ([keyboardio/Kaleidoscope#1539](https://github.com/keyboardio/Kaleidoscope/pull/1539)) and the fork that carries it. QMK has the same behaviour built in as Chordal Hold. See below.
 - The availability light plugin. It is shelved and not flashed, so nothing is lost today. QMK's Raw HID could carry the same idea later.
 
@@ -36,10 +36,10 @@ The bootloader (Keyboardio's DAPBoot) stays untouched. QMK is flashed after it, 
 Do this before flashing QMK.
 
 1. Build the current Kaleidoscope firmware and keep the `.bin` outside this repository. Build it from commit `1ee038c` of this repository (the last one before the availability light, which was never flashed), against my fork at `~/Developer/Kaleidoscope`, in the Arduino IDE. It was built on 2026-10-02 with the `arduino-cli` that comes with the Arduino IDE (`keyboardio:gd32` 1.99.9, whose `Kaleidoscope` and `Kaleidoscope-Qukeys` libraries link to the fork) and kept as `~/Documents/keyboardio/model100-kaleidoscope-1ee038c.bin` (SHA-256 `c6d9e223bac5d8d183056e1691886d66d6a6c2b95a57fbef0075c8e17874ebd1`). It contains the opposite-hands rule and no availability light.
-2. Confirm `Chrysalis_Keyboardio-Model-100_layout.json` in this repository matches what is on the keyboard. Export again from Chrysalis if in doubt, and commit it.
-3. Expect the saved settings area to be overwritten. QMK and Kaleidoscope both keep settings in the same flash. After going back, import the layout JSON in Chrysalis again.
+2. The Chrysalis layout export and the parity tool are gone from this repository (the QMK keymap is the one copy). If you go back, the keyboard needs a layout in Chrysalis again: export one from a Kaleidoscope build, or rebuild it from `keymap.c`.
+3. Expect the saved settings area to be overwritten. QMK and Kaleidoscope both keep settings in the same flash.
 
-Going back (not tried yet): hold `Prog`, plug in, and flash the kept `.bin` with `dfu-util -d 3496:0005 -a 0 -R -D ~/Documents/keyboardio/model100-kaleidoscope-1ee038c.bin` (the command QMK runs in step 4), or upload from the Arduino IDE as before. Then import `Chrysalis_Keyboardio-Model-100_layout.json` in Chrysalis, which restores the settings area QMK overwrote.
+Going back (not tried yet): hold `Prog`, plug in, and flash the kept `.bin` with `dfu-util -d 3496:0005 -a 0 -R -D ~/Documents/keyboardio/model100-kaleidoscope-1ee038c.bin` (the command QMK runs in step 4), or upload from the Arduino IDE as before. Then set the layout up in Chrysalis again, because QMK overwrote the settings area.
 
 ## Step 2: install the QMK tools
 
@@ -108,8 +108,8 @@ The keyboard runs the Chrysalis layout, not the keymap in `Model100.ino` (`keyma
 
 | Kaleidoscope layer | Reached by | Contents | QMK layer |
 |---|---|---|---|
-| 0 | default | Dvorak letters, mods on the top letter row, media keys on the right inner column | `BASE` (0) |
-| 1 | hold left palm key, or `LockLayer(1)` top right | numbers with mods, `! @ # $ % ^ & * ( )` | `NUMBERS` (1) |
+| 0 | default | Dvorak letters, mods on the home row, F13 keys at the home-row ends, media keys on the right inner column | `BASE` (0) |
+| 1 | hold left palm key, or `LockLayer(1)` top right | numbers with mods on the home row, `! @ # $ % ^ & * ( )` above them | `NUMBERS` (1) |
 | 2 | hold right palm key | arrows, Home/End/PgUp/PgDn, Insert, Caps Lock, plain mods on the left | `NAVIGATION` (2) |
 | 4 | hold both palm keys | LED controls, volume, track, screen brightness, mute | `MEDIA` (3) |
 
@@ -144,9 +144,7 @@ Key positions do not carry over by number. Kaleidoscope's left hand runs `r0c0`�
 
 ### The keymap
 
-The keymap is `keyboards/keyboardio/model100/keymaps/eirvandelden/keymap.c`. It started as a script-generated draft, and `bin/keymap-parity` found no difference from the Chrysalis export. That file is the one copy of the keymap. Its `LAYOUT` grids follow the port's physical key order.
-
-`bin/keymap-parity` reads the Chrysalis JSON, runs `qmk c2json --no-cpp` and `qmk info`, and lists every key whose meaning differs. Two differences are accepted: the Spotlight key (Cmd+Space instead of `0x2A2`) and transparent keys on the base layer (no key). It can be removed together with Chrysalis.
+The keymap is `keyboards/keyboardio/model100/keymaps/eirvandelden/keymap.c`. It started as a script-generated draft that matched the Chrysalis export key for key, apart from the Spotlight key (Cmd+Space instead of `0x2A2`) and transparent keys on the base layer (no key). That file is the one copy of the keymap. Its `LAYOUT` grids follow the port's physical key order.
 
 ## Dual-use timing
 
@@ -155,28 +153,68 @@ The keymap uses QMK's default timing plus three features. This was a choice on 2
 ```c
 #define PERMISSIVE_HOLD_PER_KEY
 #define CHORDAL_HOLD
-#define FLOW_TAP_TERM 150
+#define TAPPING_TERM 250
+#define FLOW_TAP_TERM 200
+#define SHIFT_FLOW_TAP_TERM 150
 ```
 
-At the pinned commit `TAPPING_TERM` is 200 ms and `QUICK_TAP_TERM` equals it. Permissive Hold makes a mod-tap a hold when another key is pressed and released inside it. QMK's documentation says Chordal Hold is meant to be used with Permissive Hold or Hold On Other Key Press, and without one of them it adds nothing for opposite-hand chords. Flow Tap at 150 ms (the value QMK's documentation suggests) keeps top-row modifiers from firing while typing. Flow Tap is not a copy of the Qukeys minimum prior interval: its default filter skips digits, grave and brackets, and it is off during some modifier chords and while a tap-hold is undecided.
+`TAPPING_TERM` is 250 ms, QMK's starting point for home-row mods and the old Kaleidoscope hold timeout (`QUICK_TAP_TERM` follows it). The three values come from the typing profile of 2026-12-10 (below). Permissive Hold makes a mod-tap a hold when another key is pressed and released inside it. QMK's documentation says Chordal Hold is meant to be used with Permissive Hold or Hold On Other Key Press, and without one of them it adds nothing for opposite-hand chords. Flow Tap keeps the home-row modifiers from firing while typing. Flow Tap is not a copy of the Qukeys minimum prior interval: it is off during some modifier chords and while a tap-hold is undecided. `is_flow_tap_key()` in `tap_hold.c` is QMK's default set (letters, space, `.`, `,`, `;`, `/`) plus the digits and the key that types `-`, so a fast `10-5` on the numbers layer never triggers a mod or F13.
 
-The tap-hold code lives in `tap_hold.c` in the keymap folder, not in `keymap.c`, so the host tests can compile it on its own. `PERMISSIVE_HOLD_PER_KEY` keeps Permissive Hold on for every key except mod-taps in a same-hand roll, as described below.
+The tap-hold code lives in `tap_hold.c` in the keymap folder, not in `keymap.c`, so the host tests can compile it on its own. `PERMISSIVE_HOLD_PER_KEY` keeps Permissive Hold on for every key except tap-hold keys in a same-hand roll, as described below.
 
-The Shift keys (`p` and `g` on the base layer, `4` and `7` on the numbers layer) are left out of Flow Tap by `get_flow_tap_term()` in `tap_hold.c`. With Flow Tap on them, typing `word?` at speed gave `ppp/`: the Shift key followed a letter within 150 ms, so Flow Tap settled it as `p`, and macOS key repeat typed more `p` while it was held. Shift right after a letter is ordinary typing, so the Shift keys decide by hold time and Permissive Hold, and Flow Tap keeps guarding Ctrl, Alt and Cmd.
+### Shift Flow Tap window
+
+The Shift mod-taps (`u` and `h` on the base layer, `4` and `7` on the numbers layer) get their own, shorter Flow Tap window, `SHIFT_FLOW_TAP_TERM` (150 ms), through `get_flow_tap_term()` in `tap_hold.c`. Shift right after a letter is ordinary typing (`word?`), so a Shift key pressed after that window is free to be a hold, while a Shift key pressed inside it is a tap: a roll such as `he` or `tE` must not give a capital.
+
+A Shift mod-tap that settles as a tap sends its letter once on press and ignores the release (`tap_hold_process_record()`, a one-shot tap). Earlier, with Flow Tap on `p`, typing `word?` at speed gave `ppp/`: the Shift key followed a letter within 150 ms, Flow Tap settled it as a tap, and macOS key repeat typed more `p` while the key stayed down. The one-shot tap puts no key down, so nothing repeats. The cost: holding `u` or `h` no longer auto-repeats.
 
 The Qukeys values in `Model100.ino`, kept for reference:
 
 | Kaleidoscope | Value | Used in QMK |
 |---|---|---|
-| `setHoldTimeout` | 250 | no, QMK default `TAPPING_TERM` (200) |
+| `setHoldTimeout` | 250 | `TAPPING_TERM 250` |
 | `setEnableOppositeHandsRule(true)` | on | `CHORDAL_HOLD` |
-| `setMinimumPriorInterval` | 150 | `FLOW_TAP_TERM 150`, except the Shift keys |
+| `setMinimumPriorInterval` | 150 | `FLOW_TAP_TERM 200`, and `SHIFT_FLOW_TAP_TERM 150` for the Shift keys |
 | `setOverlapThreshold` | 60% | `PERMISSIVE_HOLD_PER_KEY`, nearest, not identical |
 | `setMinimumHoldTime` | 100 | none |
 | `setMaxIntervalForTapRepeat` | 300 | no, QMK default `QUICK_TAP_TERM` (200) |
 | `setKeyscanInterval(2)` | 2 ms | the port already sets the scanner chips' interval to 2 in `matrix.c` (`matrix_init_custom()`) |
 
 `"debounce": 0` in the port's `keyboard.json` is a separate QMK setting and stays. If doubled letters appear, try `#define DEBOUNCE 5` with `DEBOUNCE_TYPE = sym_eager_pk` in `rules.mk`, and open an issue for the doubled letters.
+
+## F13 leader keys and home-row mods
+
+Etienne starts every herdr-app shortcut with the leader, now F13. Zed keeps `;` as its own leader, and neovim's leader moves from Space to `;` with the same dotfiles change. Two keys on the base layer's home row send it when held: `LPRN_F13` (QMK matrix `[2,7]`, Kaleidoscope r2c0) taps `(`, and `MINS_F13` (`[6,0]`, r2c13) taps `-`. Both are `LT(0, kc)` keys. QMK's mod-taps hold only modifiers, and `LT()` keeps only the low byte of its tap key, so `tap_hold_process_record()` in `tap_hold.c` (called from `process_record_user()`) sends the real tap (`DV_LPRN` is shifted) and registers F13 on a hold. This is QMK's documented `LT(0, kc)` override (`docs/mod_tap.md` in the QMK checkout). A tap sends its character once and ignores the release, so `(` and `-` no longer auto-repeat.
+
+Same-hand chords use the opposite F13 key, like Shift: Chordal Hold settles an F13 key as a tap when the next key is on the same hand, so pressing Space (a right thumb key) while the right F13 key is still undecided types `- `. Chordal Hold decides only within `TAPPING_TERM`: a hold of the right F13 key longer than that gives F13 before Space, so the right pinky can start F13+Space too. Holding the left F13 key and tapping Space gives F13+Space. F13 is also not available within the Flow Tap window after a letter: a deliberate F13 chord needs a short pause. A same-hand F13 + modifier chord needs both keys held for `TAPPING_TERM`.
+
+The base layer's home-row mods are `a o e u` (Ctrl, Alt, Cmd, Shift) and `h t n s` (Shift, Cmd, Alt, Ctrl); row 1 is plain `' , . p y` and `f g c r l`. The numbers layer has its digits on the home row with the same mods, and `! @ # $ %` and `^ & * ( )` above them. The navigation layer is unchanged. The roll rule, Flow Tap and the Shift window above keep fast typing from misfiring. If a keyboard check shows misfires that two rounds of tuning `SHIFT_FLOW_TAP_TERM` do not fix, the mods go back to row 1 and the F13 keys stay.
+
+## Typing profile
+
+`TYPING_PROFILE` is a keymap build option that is off by default (`rules.mk`). The debug build prints one line per raw key press and release to the QMK console: `tp <ms> <matrix row> <matrix col> <d|u>`, with `timer_read32()` milliseconds. It is a keylogger: the key positions rebuild the text. Build and use it only to record a prepared practice text (`docs/typing-practice.md`):
+
+```sh
+qmk compile -kb keyboardio/model100 -km eirvandelden -e TYPING_PROFILE=yes
+```
+
+Flash it, run `qmk console` with its output saved outside this repository, type the practice text, flash the default build back, and run `bin/typing-profile` on the log. It maps each matrix position to a hand and finger and prints, per finger, the gaps between key presses (pauses of a second or longer left out), how long a key overlaps the earlier key still down (rolls), and how long single taps stay down. It then suggests `TAPPING_TERM` (2.5 times the 90th percentile tap length, 150–300 ms), `FLOW_TAP_TERM` (the 75th percentile gap, 80–200 ms) and `SHIFT_FLOW_TAP_TERM` (the median gap, at most `FLOW_TAP_TERM`). Delete the raw log afterwards; only the summary statistics belong in this repository.
+
+### Profile of 2026-12-10
+
+Recorded on the layout with the mods on row 1, so the home-row letters were plain keys; 5,013 key events.
+
+| Measure (home-row fingers) | Median | 90th percentile |
+|---|---|---|
+| Gap between key presses | 118–158 ms | 210–479 ms |
+| Overlap of a key with the earlier key still down | 31–62 ms | 92–150 ms |
+| Tap length | 114–142 ms | 141–204 ms |
+
+The script suggested 300 / 200 / 150 ms. `TAPPING_TERM` 300 and `FLOW_TAP_TERM` 200 are its clamp limits, not measurements. The chosen values are `TAPPING_TERM` 250 (every home-row finger releases a tap within 204 ms at the 90th percentile), `FLOW_TAP_TERM` 200 (more of the 118–158 ms letter gaps fall inside it) and `SHIFT_FLOW_TAP_TERM` 150 (the median gap).
+
+The timestamps come in steps of about 30 ms: 59% of the gaps lie within 2 ms of a multiple of 30 ms, and no gap lies between 11 and 20 ms. Key events reach the firmware in batches, so every value above has about 30 ms of error. The firmware sees the same batches in daily use.
+
+The Ruby tests run with `ruby -Ilib -Itest -e 'ARGV.each { |file| require File.expand_path(file) }' test/typing_profile/*_test.rb`.
 
 ## Lights
 
@@ -200,23 +238,23 @@ char chordal_hold_handedness(keypos_t key) {
 
 Matrix rows 0–3 are the left half and rows 4–7 the right half, the same split as Kaleidoscope columns 0–7 against 8–15, thumbs and palm keys included. Returning `'*'` for a key lets it chord with either hand. That is worth trying for the thumb and palm keys, so a left mod plus left-thumb `Enter` or `Tab` still counts as a hold. Kaleidoscope's version could not do this.
 
-After `TAPPING_TERM` (200 ms), Chordal Hold no longer stops a hold, so a slow same-hand chord is a hold.
+After `TAPPING_TERM` (250 ms), Chordal Hold no longer stops a hold, so a slow same-hand chord is a hold.
 
 ### Same-hand rolls
 
-Typing `claude` straight after a pause sent `a` and `u` as Ctrl+Cmd chords and dropped the `c` and the `l` (`7;13u17;13ude` in a herdr pane). `c` is `LGUI_T(DV_C)` and `l` is `LCTL_T(DV_L)`. After a pause Flow Tap does not apply, so `c` starts undecided, and `l` waits behind it. When the left-hand `a` is pressed and released inside both, Permissive Hold settles `c` as a hold without asking Chordal Hold about `c` and `l`, and Chordal Hold settles `l` as a hold because `a` is on the opposite hand. QMK documents this as intended: Chordal Hold allows several same-side modifiers within the tapping term. Mid-word, Flow Tap settles `c` as a tap, which is why the fault shows only after a pause.
+Typing `claude` straight after a pause sent `a` and `u` as Ctrl+Cmd chords and dropped the `c` and the `l` (`7;13u17;13ude` in a herdr pane). On the old layout `c` was `LGUI_T(DV_C)` and `l` was `LCTL_T(DV_L)` on the row above the home row; the same rule now guards the home-row mods. After a pause Flow Tap does not apply, so `c` starts undecided, and `l` waits behind it. When the left-hand `a` is pressed and released inside both, Permissive Hold settles `c` as a hold without asking Chordal Hold about `c` and `l`, and Chordal Hold settles `l` as a hold because `a` is on the opposite hand. QMK documents this as intended: Chordal Hold allows several same-side modifiers within the tapping term. Mid-word, Flow Tap settles `c` as a tap, which is why the fault shows only after a pause.
 
-The fix is a roll rule in `tap_hold.c`. `tap_hold_track_event()`, called from `pre_process_record_user()`, notes a mod-tap pressed while another mod-tap on the same hand is still held. Both keys then lose Permissive Hold until their next press (`get_permissive_hold()`): each becomes a tap on release, or a hold once the tapping term runs out. Only mod-tap pairs count, so a held layer key plus a mod-tap plus an opposite-hand key still chords. Chordal Hold and Flow Tap stay as they were.
+The fix is a roll rule in `tap_hold.c`. `tap_hold_track_event()`, called from `pre_process_record_user()`, notes a tap-hold key (a mod-tap or a layer-tap, so the F13 keys count too) pressed while another tap-hold key on the same hand is still held. Both keys then lose Permissive Hold until their next press (`get_permissive_hold()`): each becomes a tap on release, or a hold once the tapping term runs out. Only tap-hold pairs count, so a held `MO()` layer key plus a mod-tap plus an opposite-hand key still chords. Chordal Hold and Flow Tap stay as they were.
 
 The trade-off: a deliberate same-hand multi-modifier chord, such as `c` + `l` + left `a` for Ctrl+Cmd+A, needs both keys held past the tapping term before the other hand presses. Single-modifier chords (`c` + left `a`, `l` + left `a`) are unchanged. A slow roll from a plain key into a mod-tap with an opposite-hand key nested inside it can still make that mod-tap a hold.
 
 ### Left-side modifiers
 
-Every dual-use Shift, Command and Control key sends the left-side variant: `LSFT_T(DV_G)`, `LGUI_T(DV_C)` and `LCTL_T(DV_L)` on the base layer, `LSFT_T(DV_7)`, `LGUI_T(DV_8)` and `LCTL_T(DV_0)` on the numbers layer, `LGUI_T(DV_EQL)` on the navigation layer. The Chrysalis layout keeps the right-side variants. `bin/keymap-parity` accepts that one difference: a Chrysalis right-side dual-use key matches a QMK mod-tap with the same tap key and the left-side variant of that modifier.
+Every dual-use Shift, Command, Alt and Control key sends the left-side variant: `LCTL_T(DV_A)`, `LALT_T(DV_O)`, `LGUI_T(DV_E)`, `LSFT_T(DV_U)` and their right-hand mirrors on the base layer, the same digits-with-mods on the numbers layer, `LGUI_T(DV_EQL)` on the navigation layer. The Chrysalis layout kept the right-side variants; QMK has no reason to.
 
 ### Host tests
 
-`bin/tap-hold-test` builds and runs the tests in `test/tap_hold/` with QMK's host test framework, against the checkout at `qmk config user.qmk_home`. It stages the test folder, `tap_hold.c`, `tap_hold.h` and the keymap's `config.h` under QMK's `.build/`, so the tests always run with the keymap's real timing settings. Pass `--gtest_filter='*Claude*'` to run a subset. The runner relies on QMK's internal `builddefs/build_test.mk`; after moving the pinned QMK commit, run it again. The host tests do not cover `keymap.c` itself. After flashing, check it by hand: typing `claude` straight after opening a herdr pane gives `claude`; holding `c` or `l` and pressing `a` with the left hand gives Cmd+A or Ctrl+A; a key-event viewer reports left-side modifiers for the seven dual-use keys above.
+`bin/tap-hold-test` builds and runs the tests in `test/tap_hold/` with QMK's host test framework, against the checkout at `qmk config user.qmk_home`. It stages the test folder, `tap_hold.c`, `tap_hold.h` and the keymap's `config.h` under QMK's `.build/`, so the tests always run with the keymap's real timing settings. Pass `--gtest_filter='*Claude*'` to run a subset. The runner relies on QMK's internal `builddefs/build_test.mk`; after moving the pinned QMK commit, run it again. The host tests do not cover `keymap.c` itself. After flashing, check it by hand: typing `claude` straight after opening a herdr pane gives `claude`; holding `c` or `l` and pressing `a` with the left hand gives Cmd+A or Ctrl+A; a key-event viewer reports left-side modifiers for the dual-use keys above.
 
 ## Worth opting into later
 
@@ -316,4 +354,4 @@ Autocorrect keeps a list of recent keys and compares it with a list of typos bui
 3. Step 5: the userspace files, keymap and timing settings are in this repository and compile (done 2026-10-01), were flashed on 2026-10-02, and were kept on 2026-10-05. Flash with `qmk flash -kb keyboardio/model100 -km eirvandelden`.
 4. Check every key and the dual-use timing on the keyboard against the Kaleidoscope feel. Partly done between 2026-10-02 and 2026-10-05 (pull request #12): the left-hand letter and symbol keys of the base layer, the top-row dual-use keys' tap, hold and same-hand rolls (not the numbers and navigation layer ones), holding both palm keys for volume, and brightness. QMK was kept before every key was checked.
 5. Per-layer colours, then anything from the opt-in list.
-6. When qmk/qmk_firmware#26397 merges, move `user.qmk_home` to upstream QMK. Removing the `Model100/` sketch and the Chrysalis files, and deciding what happens to the Kaleidoscope fork, is #13, which does not wait for that.
+6. When qmk/qmk_firmware#26397 merges, move `user.qmk_home` to upstream QMK. Removing the `Model100/` sketch and deciding what happens to the Kaleidoscope fork is #13 (the Chrysalis files are already gone), which does not wait for that.
