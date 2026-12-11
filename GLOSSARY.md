@@ -2,7 +2,7 @@
 
 - **F13 key** — a base-layer `LT(0, kc)` key that types its symbol on a tap and holds F13 on a hold: `LPRN_F13` (left home-row outer key, `(`) and `MINS_F13` (right home-row outer key, `-`).
 - **Home-row mod** — a mod-tap on row 2 of the base layer (`a` Ctrl, `o` Alt, `e` Cmd, `u` Shift / `h` Shift, `t` Cmd, `n` Alt, `s` Ctrl), or on row 2 of NUMBERS with digits.
-- **Leader** — the key that starts every herdr-app and Zed shortcut sequence: F13.
+- **Leader** — the key that starts every herdr-app shortcut sequence: F13. Zed and neovim use `;` as their own leader.
 - **Shift Flow Tap window** — the Flow Tap time for Shift mod-taps, `SHIFT_FLOW_TAP_TERM`, separate from `FLOW_TAP_TERM`.
 - **Tap-hold key** — a mod-tap or a layer-tap; the same-hand roll rule in `tap_hold.c` counts these.
 - **Typing profile** — the timing statistics of Etienne's typing, from a console log of the `TYPING_PROFILE` debug build.
