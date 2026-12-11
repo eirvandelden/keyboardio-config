@@ -2,7 +2,7 @@
 
 This guide covers three things: how to put QMK on the Model 100, how to carry the current Chrysalis layout over, and which QMK features are worth opting into.
 
-Written 2026-09-25, updated 2026-12-10. The keymap in `keyboards/keyboardio/model100/keymaps/eirvandelden/keymap.c` was first flashed on 2026-10-02 and kept on 2026-10-05: it is the firmware on the keyboard. `bin/keymap-parity` finds no difference from `Chrysalis_Keyboardio-Model-100_layout.json` apart from the two accepted exceptions.
+Written 2026-09-25, updated 2026-12-10. The keymap in `keyboards/keyboardio/model100/keymaps/eirvandelden/keymap.c` was first flashed on 2026-10-02 and kept on 2026-10-05: it is the firmware on the keyboard. It no longer follows the Chrysalis layout: the parity tool and the Chrysalis files are removed, and the keymap is the one copy.
 
 ## Where QMK support stands
 
@@ -186,7 +186,7 @@ The Qukeys values in `Model100.ino`, kept for reference:
 
 Etienne starts every herdr-app and Zed shortcut with the leader, now F13. Two keys on the base layer's home row send it when held: `LPRN_F13` (QMK matrix `[2,7]`, Kaleidoscope r2c0) taps `(`, and `MINS_F13` (`[6,0]`, r2c13) taps `-`. Both are `LT(0, kc)` keys. QMK's mod-taps hold only modifiers, and `LT()` keeps only the low byte of its tap key, so `tap_hold_process_record()` in `tap_hold.c` (called from `process_record_user()`) sends the real tap (`DV_LPRN` is shifted) and registers F13 on a hold. This is QMK's documented `LT(0, kc)` override (`docs/mod_tap.md` in the QMK checkout). A tap sends its character once and ignores the release, so `(` and `-` no longer auto-repeat.
 
-Same-hand chords use the opposite F13 key, like Shift: Chordal Hold settles an F13 key as a tap when the next key is on the same hand, so holding the right F13 key and tapping Space (a right thumb key) types `- `. Holding the left F13 key and tapping Space gives F13+Space. F13 is also not available within the Flow Tap window after a letter: a deliberate F13 chord needs a short pause. A same-hand F13 + modifier chord needs both keys held for `TAPPING_TERM`.
+Same-hand chords use the opposite F13 key, like Shift: Chordal Hold settles an F13 key as a tap when the next key is on the same hand, so pressing Space (a right thumb key) while the right F13 key is still undecided types `- `. Chordal Hold decides only within `TAPPING_TERM`: a hold of the right F13 key longer than that gives F13 before Space, so the right pinky can start F13+Space too. Holding the left F13 key and tapping Space gives F13+Space. F13 is also not available within the Flow Tap window after a letter: a deliberate F13 chord needs a short pause. A same-hand F13 + modifier chord needs both keys held for `TAPPING_TERM`.
 
 The base layer's home-row mods are `a o e u` (Ctrl, Alt, Cmd, Shift) and `h t n s` (Shift, Cmd, Alt, Ctrl); row 1 is plain `' , . p y` and `f g c r l`. The numbers layer has its digits on the home row with the same mods, and `! @ # $ %` and `^ & * ( )` above them. The navigation layer is unchanged. The roll rule, Flow Tap and the Shift window above keep fast typing from misfiring. If a keyboard check shows misfires that two rounds of tuning `SHIFT_FLOW_TAP_TERM` do not fix, the mods go back to row 1 and the F13 keys stay.
 
