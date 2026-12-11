@@ -10,23 +10,23 @@ class TypingProfileTest < Minitest::Test
   end
 
   def test_read_parses_down_and_up_events
-    events = profile.events
+    log = StringIO.new("tp 1000 2 4 d\ntp 1080 2 4 u\n")
 
-    assert_equal 10, events.size
-    assert_equal [ 1000, 2, 4, true ], events.first.to_a
-    assert_equal [ 1080, 2, 4, false ], events[1].to_a
+    assert_includes TypingProfile.read(log).report, "left middle tap: n=1 median=80ms p90=80ms"
   end
 
   def test_read_accepts_lines_with_the_qmk_console_prefix
     log = StringIO.new("Keyboardio:Model 100:feed:0000: tp 1200 2 3 d\nKeyboardio:Model 100:feed:0000: tp 1290 2 3 u\n")
 
-    assert_equal [ 1200, 1290 ], TypingProfile.read(log).events.map(&:time)
+    assert_includes TypingProfile.read(log).report, "left index tap: n=1 median=90ms p90=90ms"
   end
 
   def test_read_skips_lines_that_are_not_key_events
     log = StringIO.new("Waiting for device\ntp 10 0 0 d\nnot a tp line\ntp 90 0 0 u\n")
 
-    assert_equal 2, TypingProfile.read(log).events.size
+    taps = TypingProfile.read(log).report.grep(/ tap: /)
+
+    assert_equal [ "left thumb tap: n=1 median=80ms p90=80ms" ], taps
   end
 
   def test_fingers_map_every_matrix_position_to_a_hand_and_finger

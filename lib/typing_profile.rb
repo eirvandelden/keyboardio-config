@@ -34,8 +34,6 @@ class TypingProfile
     positions.freeze
   end
 
-  attr_reader :events #: Array[Event]
-
   #: (IO log) -> TypingProfile
   def self.read(log)
     events = log.each_line.filter_map do |line|
@@ -46,6 +44,8 @@ class TypingProfile
 
     new(events)
   end
+
+  private_class_method :new
 
   #: (Array[Event] events) -> void
   def initialize(events)
@@ -72,6 +72,8 @@ class TypingProfile
   end
 
   private
+
+  attr_reader :events #: Array[Event]
 
   def report_line(finger, metric, values)
     "#{finger} #{metric}: n=#{values.size} median=#{percentile(values, 0.5)}ms p90=#{percentile(values, 0.9)}ms"
