@@ -41,6 +41,14 @@ class TypingProfileTest < Minitest::Test
     assert_equal "right thumb", TypingProfile::FINGERS.fetch([ 7, 7 ])
   end
 
+  def test_fingers_put_the_inner_column_under_the_index_finger_and_name_the_palm_keys
+    assert_equal "left index", TypingProfile::FINGERS.fetch([ 1, 1 ])
+    assert_equal "right index", TypingProfile::FINGERS.fetch([ 6, 6 ])
+    assert_equal "left palm", TypingProfile::FINGERS.fetch([ 3, 1 ])
+    assert_equal "right palm", TypingProfile::FINGERS.fetch([ 7, 6 ])
+    assert_equal "left thumb", TypingProfile::FINGERS.fetch([ 1, 0 ])
+  end
+
   def test_report_lists_gaps_overlaps_and_tap_lengths_per_finger
     report = profile.report
 

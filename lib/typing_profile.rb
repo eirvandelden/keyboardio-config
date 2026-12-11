@@ -16,10 +16,11 @@ class TypingProfile
 
   # Left half is rows 0-3 and right half rows 4-7 (keyboard.json in the QMK
   # checkout). Each half has the outer pinky column, a pinky, ring and middle
-  # finger column, two index columns, a palm key column and the thumbs.
+  # finger column, three index columns (the innermost one ends at row 2) and
+  # the thumb arc.
   FINGERS = begin
-    left = { 7 => "pinky", 6 => "pinky", 5 => "ring", 4 => "middle", 3 => "index", 2 => "index", 1 => "palm", 0 => "thumb" }
-    right = { 0 => "pinky", 1 => "pinky", 2 => "ring", 3 => "middle", 4 => "index", 5 => "index", 6 => "palm", 7 => "thumb" }
+    left = { 7 => "pinky", 6 => "pinky", 5 => "ring", 4 => "middle", 3 => "index", 2 => "index", 1 => "index", 0 => "thumb" }
+    right = { 0 => "pinky", 1 => "pinky", 2 => "ring", 3 => "middle", 4 => "index", 5 => "index", 6 => "index", 7 => "thumb" }
     positions = {}
     (0..7).each do |row|
       (0..7).each do |col|
@@ -27,9 +28,9 @@ class TypingProfile
         positions[[ row, col ]] = "#{hand} #{names.fetch(col)}"
       end
     end
-    # The lowest key of each half's thumb cluster and the row-3 keys beside it.
-    positions[[ 3, 1 ]] = "left thumb"
-    positions[[ 7, 6 ]] = "right thumb"
+    # Row 3 of the innermost index column is the palm key.
+    positions[[ 3, 1 ]] = "left palm"
+    positions[[ 7, 6 ]] = "right palm"
     positions.freeze
   end
 
