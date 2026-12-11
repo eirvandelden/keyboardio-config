@@ -385,7 +385,7 @@ Phase 2:
 Phase 3:
 
 - herdr-app F13 sequences, `; ;` gone → `test/herdr_app_keys_test.rb` (updated expected sequences)
-- F13 then `t` opens a tab in herdr-app; `; t` typed in a terminal pane reaches the terminal; neovim `; b d` deletes the buffer; no `; x` sequence left in the docs → check: manual and the step 18 grep, recorded with `delivery-evidence`
+- F13 then `t` opens a tab in herdr-app; `; t` typed in a terminal pane reaches the terminal; neovim `; b d` deletes the buffer; no herdr-app `; x` sequence left in the docs → check: manual and the step 18 grep, recorded with `delivery-evidence`
 - Mac keyboards tap-hold, Model 100 excluded → check: Karabiner-EventViewer and typing on the Jomaa and the built-in keyboard, recorded with `delivery-evidence`
 
 Per changed file, the unit tests expected:
