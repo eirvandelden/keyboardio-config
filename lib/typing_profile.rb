@@ -82,12 +82,17 @@ class TypingProfile
   end
 
   def measurements(metric)
+    measure = metrics.fetch(metric)
     found = Hash.new { |hash, finger| hash[finger] = [] }
     presses.each_with_index do |press, index|
-      value = send(:"#{metric}_for", press, index)
+      value = measure.call(press, index)
       found[press.finger] << value if value
     end
     found
+  end
+
+  def metrics
+    { gap: method(:gap_for), overlap: method(:overlap_for), tap: method(:tap_for) }
   end
 
   def tap_lengths
