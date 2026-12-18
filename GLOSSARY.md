@@ -8,4 +8,5 @@
 - **Typing profile** — the timing statistics of Etienne's typing, from a console log of the `TYPING_PROFILE` debug build.
 - **Cleared key** — a key that lost its symbol: on an upper layer it is `_______` and shows the key of the layer below; on the base layer it is `XXXXXXX` and sends nothing.
 - **Outer key** — the first or last key of rows 1–3 on either half of the Model 100.
-- **Symbol layer** — the layer held by the left palm key, or locked by the top-right key, with the digits and their mod-taps and the programming symbols; `SYMBOLS` in code. Avoid: numbers layer.
+- **Symbol key** — a tap-hold key named in `tap_hold.h` after the symbol it types on a tap: the two F13 keys and the eight home-row keys of the symbol layer (`TILD_CTL` … `ASTR_CTL`). A tap-hold keycode cannot store a shifted symbol, so `tap_character()` sends the tap of those that need Shift; QMK taps `EQL_CMD` and `SLSH_ALT` itself.
+- **Symbol layer** — the layer held by the left palm key, or locked by the top-right key: plain digits on the top letter row, symbol keys with home-row mods on the home row, and the other programming symbols on the bottom row and outer keys; `SYMBOLS` in code. Avoid: numbers layer.
