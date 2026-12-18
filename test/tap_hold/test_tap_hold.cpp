@@ -927,6 +927,7 @@ TEST_F(TapHold, SymbolExpressionFastTypesSymbols) {
   play({PRESS(key_lparen, 40), PRESS(key_1, 30), RELEASE(key_lparen, 30), PRESS(key_astr, 40), RELEASE(key_1, 20),
         PRESS(key_2, 30), RELEASE(key_astr, 30), PRESS(key_rparen, 40), RELEASE(key_2, 20), RELEASE(key_rparen, 0)});
 
+  uint8_t shift = MOD_BIT(KC_LSFT);
   EXPECT_EQ(typed, (std::vector<uint8_t>{KC_9, KC_1, KC_8, KC_2, KC_0}));
-  EXPECT_EQ(non_shift_mods(), 0);
+  EXPECT_EQ(typed_mods, (std::vector<uint8_t>{shift, 0, shift, 0, shift}));
 }
