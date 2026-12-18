@@ -98,7 +98,7 @@ base letters:      '  ,  .  p  y  |  f  g  c  r  l
 
 - Left palm + the home row `a o e u i | d h t n s`, tapped, types `~ + & ( ! | ? ) = / *`: palm + `u` types `(` (not `9`), palm + `h` types `)`, palm + `t` types `=`, palm + `n` types `/`, palm + `d` types `?`.
 - Left palm + a home-row symbol key held, then a key on the other hand, gives the base layer's mod under that finger: palm + `a` held is Ctrl, `o` Alt, `e` Cmd, `u` Shift; `h` Shift, `t` Cmd, `n` Alt, `s` Ctrl.
-- Holding left palm + `u` for a second, then letting go, types one `(` and nothing more.
+- A symbol key never repeats its symbol: after `l`, palm + `e` held for a second types one `&`; palm + `e` tapped quickly and then held for a second types `&&` and nothing more. Palm + `u` held alone for a second and let go types nothing: it acts as Shift, as the base home-row mods do.
 - Left palm + the top letter row `' , . p y | f g c r l` types `1 2 3 4 5 | 6 7 8 9 0`; holding the `.` key long never acts as Cmd.
 - Left palm + the bottom row `; q j k x | b m w v z` types `` ` [ { | # | @ \ } ] $ ``: palm + `j` types `{`, palm + `b` types `@`, palm + `z` types `$`.
 - Left palm + the left outer home key types `%`; left palm + the right outer home key types `^`; the left outer top letter key types `}` and the left outer bottom key types `]`.
@@ -130,6 +130,7 @@ Decisions of 2026-12-18, stacking on PR #18:
 - Glossary term "symbol key" covers the eight home-row symbol keys and the two F13 keys — Etienne's pick: one term for every named key that types a symbol on a tap.
 - Write the glossary terms at acceptance, as the `glossary` skill says, and resolve the `GLOSSARY.md` conflict in the rebase — Etienne's pick over writing them after the rebase.
 - `=` and `/` (`EQL_CMD`, `SLSH_ALT`) stay out of `tap_character()`: QMK taps them, so they auto-repeat like the base Cmd and Alt letters — Etienne's pick over one no-repeat rule for all eight.
+- A symbol key held alone past the tapping term and let go types nothing, as the base home-row mods do; the criterion that promised one `(` is reworded to the no-repeat cases — Etienne's pick over per-key Retro Tapping, which would change `config.h` and the tap-hold rules this plan keeps out of scope (review round 3, 2026-12-18).
 
 Decisions of the first plan that still hold:
 
@@ -401,7 +402,7 @@ Every check runs from the worktree root with `QMK_USERSPACE="$PWD"` and the ARM 
 - Left palm + home row types `~ + & ( ! | ? ) = / *`, outer `%` `^` → check: the grid check lists layer 1 home row as `DV_PERC TILD_CTL PLUS_ALT AMPR_CMD LPRN_SFT DV_EXLM KC_TRNS KC_TRNS DV_QUES RPRN_SFT EQL_CMD SLSH_ALT ASTR_CTL DV_CIRC`; and `test/tap_hold/test_tap_hold.cpp` `SymbolKeysTapTheirSymbols`.
 - Palm + `u` types `(`, not `9` → `test/tap_hold/test_tap_hold.cpp` `ShiftSymbolKeyTapTypesParenNotNine` (fails first, typing `9`, once step 3 adds the `LPRN_SFT` name and before step 4 adds its `case`).
 - Home-row symbol keys hold the base layer's mods → `test/tap_hold/test_tap_hold.cpp` `SymbolKeysHoldTheirModifiers`.
-- Holding palm + `u` for a second types one `(` → `test/tap_hold/test_tap_hold.cpp` `FlowTappedSymbolKeySendsOneCharacterWhileHeld` and `SymbolKeyTapThenHoldDoesNotRepeat`.
+- A symbol key never repeats its symbol; a lone long hold types nothing → `test/tap_hold/test_tap_hold.cpp` `FlowTappedSymbolKeySendsOneCharacterWhileHeld`, `SymbolKeyTapThenHoldDoesNotRepeat` and `SymbolKeyHeldAloneTypesNothing`.
 - Left palm + top letter row types plain digits, outer `}` kept → check: the grid check lists layer 1 top letter row as `DV_RCBR DV_1 DV_2 DV_3 DV_4 DV_5 KC_TRNS KC_TRNS DV_6 DV_7 DV_8 DV_9 DV_0 KC_TRNS`.
 - Left palm + bottom row types `` ` [ { | # | @ \ } ] $ ``, outer `]` kept → check: the grid check lists layer 1 bottom row as `DV_RBRC DV_GRV DV_LBRC DV_LCBR DV_PIPE DV_HASH KC_TRNS KC_TRNS DV_AT DV_BSLS DV_RCBR DV_RBRC DV_DLR KC_TRNS`.
 - Right palm types no symbols; its outer home keys act as the F13 keys → check: the grid check lists every layer 2 top letter row key and every layer 2 outer key as `KC_TRNS`.
@@ -418,7 +419,7 @@ Every check runs from the worktree root with `QMK_USERSPACE="$PWD"` and the ARM 
 
 Per changed file, the unit tests expected:
 
-- `test/tap_hold/test_tap_hold.cpp` (for `tap_hold.c`): `ShiftSymbolKeyTapTypesParenNotNine`, `SymbolKeysTapTheirSymbols` (eight keys tapped alone: `KC_GRV KC_RBRC KC_7 KC_9 KC_0 KC_RBRC KC_LBRC KC_8`, Shift on the six shifted ones only), `SymbolKeysHoldTheirModifiers` (`LCTL LALT LGUI LSFT LSFT LGUI LALT LCTL`), `SymbolKeyWithSameHandKeyTypesSymbol` (Chordal Hold), `SymbolRollWithNestedKeyTypesSymbols` (roll rule), `ParenPairOverlapAfterPauseShifts` (pins the accepted Permissive Hold result), `FlowTappedSymbolKeySendsOneCharacterWhileHeld` (`AMPR_CMD`), `SymbolKeyTapThenHoldDoesNotRepeat` (`AMPR_CMD`), `FlowTapTermsOfSymbolKeys` (`LPRN_SFT` 150, `AMPR_CMD` 200, `TILD_CTL` and `EQL_CMD` 0, after a letter), `SymbolExpressionFastTypesSymbols` (`(1*2)` fast), `DigitsAndMinusFastNeverTriggerF13` (replaces `DigitsFastNeverTriggerModsOrF13`: plain `KC_1` `KC_0`, `MINS_F13`, `KC_5`), `ProcessRecordPassesOtherKeysThrough` extended with `DV_EXLM`, `DV_1`, `EQL_CMD`, `SLSH_ALT` and a held symbol key.
+- `test/tap_hold/test_tap_hold.cpp` (for `tap_hold.c`): `ShiftSymbolKeyTapTypesParenNotNine`, `SymbolKeysTapTheirSymbols` (eight keys tapped alone: `KC_GRV KC_RBRC KC_7 KC_9 KC_0 KC_RBRC KC_LBRC KC_8`, Shift on the six shifted ones only), `SymbolKeysHoldTheirModifiers` (`LCTL LALT LGUI LSFT LSFT LGUI LALT LCTL`), `SymbolKeyWithSameHandKeyTypesSymbol` (Chordal Hold), `SymbolRollWithNestedKeyTypesSymbols` (roll rule), `ParenPairOverlapAfterPauseShifts` (pins the accepted Permissive Hold result), `FlowTappedSymbolKeySendsOneCharacterWhileHeld` (`AMPR_CMD`), `SymbolKeyTapThenHoldDoesNotRepeat` (`AMPR_CMD`), `SymbolKeyHeldAloneTypesNothing` (`LPRN_SFT`, no Retro Tapping), `FlowTapTermsOfSymbolKeys` (`LPRN_SFT` 150, `AMPR_CMD` 200, `TILD_CTL` and `EQL_CMD` 0, after a letter), `SymbolExpressionFastTypesSymbols` (`(1*2)` fast), `DigitsAndMinusFastNeverTriggerF13` (replaces `DigitsFastNeverTriggerModsOrF13`: plain `KC_1` `KC_0`, `MINS_F13`, `KC_5`), `ProcessRecordPassesOtherKeysThrough` extended with `DV_EXLM`, `DV_1`, `EQL_CMD`, `SLSH_ALT` and a held symbol key.
 - `keymap.c`: none; configuration has no tests. Its grid is checked by the grid check.
 
 Test setup: the existing host harness (`test/tap_hold/test_keymap.c`, `KeymapKey` positions per test; left hand rows 0–1, right hand rows 2–3). No new fixtures.
