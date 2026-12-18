@@ -746,3 +746,18 @@ TEST_F(TapHold, ProcessRecordPassesOtherKeysThrough) {
   EXPECT_TRUE(tap_hold_process_record(LGUI_T(DV_E), &record));
   EXPECT_TRUE(tap_hold_process_record(MO(1), &record));
 }
+
+// --- Symbol keys ------------------------------------------------------------
+
+// A mod-tap stores DV_9, so QMK alone would type `9`.
+TEST_F(TapHold, ShiftSymbolKeyTapTypesParenNotNine) {
+  TestDriver driver;
+  auto key_paren = KeymapKey(0, 4, 1, LPRN_SFT);
+  set_keymap({key_paren});
+  record_reports(driver);
+
+  play({PRESS(key_paren, 50), RELEASE(key_paren, 0)});
+
+  EXPECT_EQ(typed, (std::vector<uint8_t>{KC_9}));
+  EXPECT_EQ(typed_mods, (std::vector<uint8_t>{MOD_BIT(KC_LSFT)}));
+}

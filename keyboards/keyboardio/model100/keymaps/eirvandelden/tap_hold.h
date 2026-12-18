@@ -8,6 +8,12 @@
 #define LPRN_F13 LT(0, DV_9)     // tap `(`, hold F13
 #define MINS_F13 LT(0, DV_MINS)  // tap `-`, hold F13
 
+// Symbol layer home row: the base layer's mod under each finger on hold, the
+// symbol in the name on a tap. A mod-tap stores only an unshifted tap key, so
+// tap_character() in tap_hold.c sends the shifted symbols; QMK taps = and /
+// itself. keymap.c uses these names only, never the raw mod-tap.
+#define LPRN_SFT LSFT_T(DV_9)  // tap `(`, hold Shift
+
 // Call for every key event, in press order, from pre_process_record_user().
 // Counts mod-taps and layer-taps in a same-hand roll.
 void tap_hold_track_event(uint16_t keycode, keyrecord_t* record);
