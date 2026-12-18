@@ -1,6 +1,9 @@
 #include QMK_KEYBOARD_H
 #include "keymap_dvorak.h"
 #include "tap_hold.h"
+#ifdef TYPING_PROFILE
+#include "typing_profile.h"
+#endif
 
 enum layers { BASE,
               NUMBERS,
@@ -10,14 +13,14 @@ enum layers { BASE,
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [BASE] = LAYOUT(
     XXXXXXX        , DV_1           , DV_2           , DV_3           , DV_4           , DV_5           , DV_6           , DV_7           , DV_8           , DV_9           , DV_0           , TG(NUMBERS)    ,
-    DV_LCBR        , LCTL_T(DV_QUOT), LALT_T(DV_COMM), LGUI_T(DV_DOT) , LSFT_T(DV_P)   , DV_Y           , RM_NEXT        , KC_MPRV        , DV_F           , LSFT_T(DV_G)   , LGUI_T(DV_C)   , LALT_T(DV_R)   , LCTL_T(DV_L)   , DV_EQL         ,
-    DV_LPRN        , DV_A           , DV_O           , DV_E           , DV_U           , DV_I           , LGUI(KC_SPC)   , KC_MPLY        , DV_D           , DV_H           , DV_T           , DV_N           , DV_S           , DV_MINS        ,
+    DV_LCBR        , DV_QUOT        , DV_COMM        , DV_DOT         , DV_P           , DV_Y           , RM_NEXT        , KC_MPRV        , DV_F           , DV_G           , DV_C           , DV_R           , DV_L           , DV_EQL         ,
+    LPRN_F13       , LCTL_T(DV_A)   , LALT_T(DV_O)   , LGUI_T(DV_E)   , LSFT_T(DV_U)   , DV_I           , LGUI(KC_SPC)   , KC_MPLY        , DV_D           , LSFT_T(DV_H)   , LGUI_T(DV_T)   , LALT_T(DV_N)   , LCTL_T(DV_S)   , MINS_F13       ,
     DV_LBRC        , DV_SCLN        , DV_Q           , DV_J           , DV_K           , DV_X           , LCTL(DV_S)     , KC_MNXT        , DV_B           , DV_M           , DV_W           , DV_V           , DV_Z           , DV_BSLS        ,
     KC_ESC         , KC_BSPC        , KC_ENT         , KC_SPC         , KC_TAB         , KC_DEL         , KC_LSFT        , KC_RSFT        , MO(NUMBERS)    , MO(NAVIGATION)
   ), [NUMBERS] = LAYOUT(
     _______     , _______     , _______     , _______     , _______     , _______     , _______     , _______     , _______     , _______     , _______     , _______     ,
-    DV_RCBR     , LCTL_T(DV_1), LALT_T(DV_2), LGUI_T(DV_3), LSFT_T(DV_4), DV_5        , _______     , _______     , DV_6        , LSFT_T(DV_7), LGUI_T(DV_8), LALT_T(DV_9), LCTL_T(DV_0), _______     ,
-    DV_RPRN     , DV_EXLM     , DV_AT       , DV_HASH     , DV_DLR      , DV_PERC     , _______     , _______     , DV_CIRC     , DV_AMPR     , DV_ASTR     , DV_LPRN     , DV_RPRN     , _______     ,
+    DV_RCBR     , DV_EXLM     , DV_AT       , DV_HASH     , DV_DLR      , DV_PERC     , _______     , _______     , DV_CIRC     , DV_AMPR     , DV_ASTR     , DV_LPRN     , DV_RPRN     , _______     ,
+    DV_RPRN     , LCTL_T(DV_1), LALT_T(DV_2), LGUI_T(DV_3), LSFT_T(DV_4), DV_5        , _______     , _______     , DV_6        , LSFT_T(DV_7), LGUI_T(DV_8), LALT_T(DV_9), LCTL_T(DV_0), _______     ,
     DV_RBRC     , _______     , _______     , _______     , _______     , _______     , _______     , _______     , _______     , _______     , _______     , _______     , _______     , _______     ,
     _______     , _______     , _______     , _______     , KC_BSPC     , _______     , _______     , _______     , _______     , MO(MEDIA)
   ), [NAVIGATION] = LAYOUT(
@@ -65,10 +68,17 @@ static void remember_press(keypos_t key) {
 
 bool pre_process_record_user(uint16_t keycode, keyrecord_t* record) {
   tap_hold_track_event(keycode, record);
+#ifdef TYPING_PROFILE
+  typing_profile_log(record);
+#endif
   if (record->event.pressed) {
     remember_press(record->event.key);
   }
   return true;
+}
+
+bool process_record_user(uint16_t keycode, keyrecord_t* record) {
+  return tap_hold_process_record(keycode, record);
 }
 
 // Start with the lights off on every power-up, as Kaleidoscope returned to its

@@ -1,27 +1,48 @@
-#include "quantum.h"
+#include "tap_hold.h"
 
 // Rows 0-3 of the matrix are the left half, rows 4-7 the right half.
 char chordal_hold_handedness(keypos_t key) {
   return key.row < MATRIX_ROWS / 2 ? 'L' : 'R';
 }
 
+static bool is_tap_hold(uint16_t keycode) {
+  return IS_QK_MOD_TAP(keycode) || IS_QK_LAYER_TAP(keycode);
+}
+
 // Shift right after a letter is ordinary typing (`word?`), so the Shift keys
-// decide by hold time; Flow Tap keeps guarding Ctrl, Alt and Cmd.
+// get a shorter Flow Tap window than Ctrl, Alt and Cmd.
 static bool is_shift_mod_tap(uint16_t keycode) {
   return IS_QK_MOD_TAP(keycode) && (QK_MOD_TAP_GET_MODS(keycode) & MOD_LSFT);
 }
 
-uint16_t get_flow_tap_term(uint16_t keycode, keyrecord_t* record, uint16_t prev_keycode) {
-  if (is_shift_mod_tap(keycode)) {
-    return 0;
+// QMK's default set (letters, space, `.`, `,`, `;`, `/`) plus the digits and the
+// key that types `-`, which covers the F13 keys' tap keys.
+bool is_flow_tap_key(uint16_t keycode) {
+  if ((get_mods() & (MOD_MASK_CG | MOD_BIT_LALT)) != 0) {
+    return false;  // Hotkeys are not typing.
   }
-  if (is_flow_tap_key(keycode) && is_flow_tap_key(prev_keycode)) {
-    return FLOW_TAP_TERM;
+  switch (get_tap_keycode(keycode)) {
+    case KC_SPC:
+    case KC_A ... KC_Z:
+    case KC_1 ... KC_0:
+    case KC_DOT:
+    case KC_COMM:
+    case KC_SCLN:
+    case KC_SLSH:
+    case KC_QUOT:
+      return true;
   }
-  return 0;
+  return false;
 }
 
-// Matrix positions of mod-taps that were pressed while another mod-tap on the
+uint16_t get_flow_tap_term(uint16_t keycode, keyrecord_t* record, uint16_t prev_keycode) {
+  if (!is_flow_tap_key(keycode) || !is_flow_tap_key(prev_keycode)) {
+    return 0;
+  }
+  return is_shift_mod_tap(keycode) ? SHIFT_FLOW_TAP_TERM : FLOW_TAP_TERM;
+}
+
+// Matrix positions of tap-hold keys that were pressed while another tap-hold key on the
 // same hand was still held: a roll such as `c` then `l` in "claude". Both keys
 // give up Permissive Hold until their next press, so a key nested inside the
 // roll cannot turn both into held modifiers.
@@ -29,7 +50,7 @@ static matrix_row_t rolled[MATRIX_ROWS];
 
 static struct {
   keypos_t key;
-  bool is_mod_tap;
+  bool is_tap_hold;
   bool is_down;
 } last_press;
 
@@ -47,19 +68,19 @@ static void set_rolled(keypos_t key, bool value) {
   rolled[key.row] = value ? (rolled[key.row] | bit) : (rolled[key.row] & ~bit);
 }
 
-static bool continues_roll(keypos_t key, bool is_mod_tap) {
-  return is_mod_tap && last_press.is_mod_tap && last_press.is_down &&
+static bool continues_roll(keypos_t key, bool is_tap_hold_key) {
+  return is_tap_hold_key && last_press.is_tap_hold && last_press.is_down &&
          chordal_hold_handedness(key) == chordal_hold_handedness(last_press.key);
 }
 
-static void track_press(keypos_t key, bool is_mod_tap) {
-  bool rolling = continues_roll(key, is_mod_tap);
+static void track_press(keypos_t key, bool is_tap_hold_key) {
+  bool rolling = continues_roll(key, is_tap_hold_key);
   set_rolled(key, rolling);
   if (rolling) {
     set_rolled(last_press.key, true);
   }
   last_press.key = key;
-  last_press.is_mod_tap = is_mod_tap;
+  last_press.is_tap_hold = is_tap_hold_key;
   last_press.is_down = true;
 }
 
@@ -69,7 +90,7 @@ void tap_hold_track_event(uint16_t keycode, keyrecord_t* record) {
     return;
   }
   if (record->event.pressed) {
-    track_press(key, IS_QK_MOD_TAP(keycode));
+    track_press(key, is_tap_hold(keycode));
   } else if (KEYEQ(key, last_press.key)) {
     last_press.is_down = false;
   }
@@ -77,4 +98,31 @@ void tap_hold_track_event(uint16_t keycode, keyrecord_t* record) {
 
 bool get_permissive_hold(uint16_t keycode, keyrecord_t* record) {
   return !is_rolled(record->event.key);
+}
+
+// The character a tapped F13 key or Shift mod-tap sends.
+static uint16_t tap_character(uint16_t keycode) {
+  return keycode == LPRN_F13 ? DV_LPRN : keycode == MINS_F13 ? DV_MINS
+                                                             : QK_MOD_TAP_GET_TAP_KEYCODE(keycode);
+}
+
+static bool is_f13_key(uint16_t keycode) {
+  return keycode == LPRN_F13 || keycode == MINS_F13;
+}
+
+bool tap_hold_process_record(uint16_t keycode, keyrecord_t* record) {
+  if (!is_f13_key(keycode) && !is_shift_mod_tap(keycode)) {
+    return true;
+  }
+  if (record->tap.count == 0) {
+    if (is_f13_key(keycode)) {
+      record->event.pressed ? register_code(KC_F13) : unregister_code(KC_F13);
+      return false;
+    }
+    return true;
+  }
+  if (record->event.pressed) {
+    tap_code16(tap_character(keycode));
+  }
+  return false;
 }

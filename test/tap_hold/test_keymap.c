@@ -11,3 +11,7 @@ bool pre_process_record_user(uint16_t keycode, keyrecord_t* record) {
   tap_hold_track_event(keycode, record);
   return true;
 }
+
+bool process_record_user(uint16_t keycode, keyrecord_t* record) {
+  return tap_hold_process_record(keycode, record);
+}
