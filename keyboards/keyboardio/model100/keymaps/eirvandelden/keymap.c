@@ -19,6 +19,12 @@ enum layers { BASE,
 // higher on the board. Last row: eight thumb keys, alternating left and right,
 // then the left and right palm keys.
 // _______ shows the key of the layer below; XXXXXXX sends nothing.
+//
+// SYMBOLS (the home row holds the base layer's mod under each finger):
+//   top     }   1 2 3 4 5   6 7 8 9 0
+//   home    %   ~ + & ( !   ? ) = / *   ^
+//               Ctl Alt Cmd Sft     Sft Cmd Alt Ctl
+//   bottom  ]   ` [ { | #   @ \ } ] $
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [BASE] = LAYOUT(
     XXXXXXX        , DV_1           , DV_2           , DV_3           , DV_4           , DV_5           , DV_6           , DV_7           , DV_8           , DV_9           , DV_0           , TG(SYMBOLS)    ,
@@ -28,9 +34,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     KC_ESC         , KC_BSPC        , KC_ENT         , KC_SPC         , KC_TAB         , KC_DEL         , KC_LSFT        , KC_RSFT        , MO(SYMBOLS)    , MO(NAVIGATION)
   ), [SYMBOLS] = LAYOUT(
     _______     , _______     , _______     , _______     , _______     , _______     , _______     , _______     , _______     , _______     , _______     , _______     ,
-    DV_RCBR     , DV_EXLM     , DV_AT       , DV_HASH     , DV_DLR      , DV_PERC     , _______     , _______     , DV_CIRC     , DV_AMPR     , DV_ASTR     , DV_LPRN     , DV_RPRN     , _______     ,
-    DV_RPRN     , LCTL_T(DV_1), LALT_T(DV_2), LGUI_T(DV_3), LSFT_T(DV_4), DV_5        , _______     , _______     , DV_6        , LSFT_T(DV_7), LGUI_T(DV_8), LALT_T(DV_9), LCTL_T(DV_0), _______     ,
-    DV_RBRC     , _______     , _______     , _______     , _______     , _______     , _______     , _______     , _______     , _______     , _______     , _______     , _______     , _______     ,
+    DV_RCBR         , DV_1            , DV_2            , DV_3            , DV_4            , DV_5            , _______         , _______         , DV_6            , DV_7            , DV_8            , DV_9            , DV_0            , _______        ,
+    DV_PERC         , TILD_CTL        , PLUS_ALT        , AMPR_CMD        , LPRN_SFT        , DV_EXLM         , _______         , _______         , DV_QUES         , RPRN_SFT        , EQL_CMD         , SLSH_ALT        , ASTR_CTL        , DV_CIRC        ,
+    DV_RBRC         , DV_GRV          , DV_LBRC         , DV_LCBR         , DV_PIPE         , DV_HASH         , _______         , _______         , DV_AT           , DV_BSLS         , DV_RCBR         , DV_RBRC         , DV_DLR          , _______        ,
     _______     , _______     , _______     , _______     , KC_BSPC     , _______     , _______     , _______     , _______     , MO(MEDIA)
   ), [NAVIGATION] = LAYOUT(
     _______        , _______        , _______        , _______        , _______        , _______        , _______        , _______        , _______        , _______        , _______        , _______        ,
