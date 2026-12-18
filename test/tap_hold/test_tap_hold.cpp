@@ -773,20 +773,22 @@ TEST_F(TapHold, SymbolKeysTapTheirSymbols) {
   auto key_tild = KeymapKey(0, 0, 0, TILD_CTL);
   auto key_plus = KeymapKey(0, 1, 0, PLUS_ALT);
   auto key_ampr = KeymapKey(0, 2, 0, AMPR_CMD);
+  auto key_lprn = KeymapKey(0, 3, 0, LPRN_SFT);
   auto key_rprn = KeymapKey(0, 0, 2, RPRN_SFT);
   auto key_eql = KeymapKey(0, 1, 2, EQL_CMD);
   auto key_slsh = KeymapKey(0, 2, 2, SLSH_ALT);
   auto key_astr = KeymapKey(0, 3, 2, ASTR_CTL);
-  set_keymap({key_tild, key_plus, key_ampr, key_rprn, key_eql, key_slsh, key_astr});
+  set_keymap({key_tild, key_plus, key_ampr, key_lprn, key_rprn, key_eql, key_slsh, key_astr});
   record_reports(driver);
 
   play({PRESS(key_tild, 50), RELEASE(key_tild, 300), PRESS(key_plus, 50), RELEASE(key_plus, 300), PRESS(key_ampr, 50),
-        RELEASE(key_ampr, 300), PRESS(key_rprn, 50), RELEASE(key_rprn, 300), PRESS(key_eql, 50), RELEASE(key_eql, 300),
-        PRESS(key_slsh, 50), RELEASE(key_slsh, 300), PRESS(key_astr, 50), RELEASE(key_astr, 0)});
+        RELEASE(key_ampr, 300), PRESS(key_lprn, 50), RELEASE(key_lprn, 300), PRESS(key_rprn, 50),
+        RELEASE(key_rprn, 300), PRESS(key_eql, 50), RELEASE(key_eql, 300), PRESS(key_slsh, 50),
+        RELEASE(key_slsh, 300), PRESS(key_astr, 50), RELEASE(key_astr, 0)});
 
   uint8_t shift = MOD_BIT(KC_LSFT);
-  EXPECT_EQ(typed, (std::vector<uint8_t>{KC_GRV, KC_RBRC, KC_7, KC_0, KC_RBRC, KC_LBRC, KC_8}));
-  EXPECT_EQ(typed_mods, (std::vector<uint8_t>{shift, shift, shift, shift, 0, 0, shift}));
+  EXPECT_EQ(typed, (std::vector<uint8_t>{KC_GRV, KC_RBRC, KC_7, KC_9, KC_0, KC_RBRC, KC_LBRC, KC_8}));
+  EXPECT_EQ(typed_mods, (std::vector<uint8_t>{shift, shift, shift, shift, shift, 0, 0, shift}));
 }
 
 TEST_F(TapHold, SymbolKeysHoldTheirModifiers) {
