@@ -33,11 +33,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     XXXXXXX        , DV_SCLN        , DV_Q           , DV_J           , DV_K           , DV_X           , LCTL(DV_S)     , KC_MNXT        , DV_B           , DV_M           , DV_W           , DV_V           , DV_Z           , XXXXXXX        ,
     KC_ESC         , KC_BSPC        , KC_ENT         , KC_SPC         , KC_TAB         , KC_DEL         , KC_LSFT        , KC_RSFT        , MO(SYMBOLS)    , MO(NAVIGATION)
   ), [SYMBOLS] = LAYOUT(
-    _______     , _______     , _______     , _______     , _______     , _______     , _______     , _______     , _______     , _______     , _______     , _______     ,
-    DV_RCBR         , DV_1            , DV_2            , DV_3            , DV_4            , DV_5            , _______         , _______         , DV_6            , DV_7            , DV_8            , DV_9            , DV_0            , _______        ,
-    DV_PERC         , TILD_CTL        , PLUS_ALT        , AMPR_CMD        , LPRN_SFT        , DV_EXLM         , _______         , _______         , DV_QUES         , RPRN_SFT        , EQL_CMD         , SLSH_ALT        , ASTR_CTL        , DV_CIRC        ,
-    DV_RBRC         , DV_GRV          , DV_LBRC         , DV_LCBR         , DV_PIPE         , DV_HASH         , _______         , _______         , DV_AT           , DV_BSLS         , DV_RCBR         , DV_RBRC         , DV_DLR          , _______        ,
-    _______     , _______     , _______     , _______     , KC_BSPC     , _______     , _______     , _______     , _______     , MO(MEDIA)
+    _______        , _______        , _______        , _______        , _______        , _______        , _______        , _______        , _______        , _______        , _______        , _______        ,
+    DV_RCBR        , DV_1           , DV_2           , DV_3           , DV_4           , DV_5           , _______        , _______        , DV_6           , DV_7           , DV_8           , DV_9           , DV_0           , _______        ,
+    DV_PERC        , TILD_CTL       , PLUS_ALT       , AMPR_CMD       , LPRN_SFT       , DV_EXLM        , _______        , _______        , DV_QUES        , RPRN_SFT       , EQL_CMD        , SLSH_ALT       , ASTR_CTL       , DV_CIRC        ,
+    DV_RBRC        , DV_GRV         , DV_LBRC        , DV_LCBR        , DV_PIPE        , DV_HASH        , _______        , _______        , DV_AT          , DV_BSLS        , DV_RCBR        , DV_RBRC        , DV_DLR         , _______        ,
+    _______        , _______        , _______        , _______        , KC_BSPC        , _______        , _______        , _______        , _______        , MO(MEDIA)
   ), [NAVIGATION] = LAYOUT(
     _______        , _______        , _______        , _______        , _______        , _______        , _______        , _______        , _______        , _______        , _______        , _______        ,
     _______        , _______        , _______        , _______        , _______        , _______        , _______        , _______        , _______        , _______        , _______        , _______        , _______        , _______        ,
