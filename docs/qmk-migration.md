@@ -108,7 +108,7 @@ The keyboard runs the Chrysalis layout, not the keymap in `Model100.ino` (`keyma
 
 | Kaleidoscope layer | Reached by | Contents | QMK layer |
 |---|---|---|---|
-| 0 | default | Dvorak letters, mods on the home row, F13 keys at the home-row ends, media keys on the right inner column | `BASE` (0) |
+| 0 | default | Dvorak letters, mods on the home row, F13 keys at the home-row ends, a plain F13 key at the left inner bottom, media keys on the right inner column | `BASE` (0) |
 | 1 | hold left palm key, or `LockLayer(1)` top right | plain digits on the top letter row, symbols with the home-row mods on the home row, the other programming symbols on the bottom row | `SYMBOLS` (1) |
 | 2 | hold right palm key | arrows, Home/End/PgUp/PgDn, Insert, Caps Lock, plain mods on the left | `NAVIGATION` (2) |
 | 4 | hold both palm keys | LED controls, volume, track, screen brightness, mute | `MEDIA` (3) |
@@ -117,14 +117,14 @@ Layers 3, 5, 6 and 7 are empty.
 
 ### Dvorak on the Mac
 
-The Mac does Dvorak in software. The keyboard sends QWERTY positions. QMK ships `keymap_dvorak.h`, whose `DV_*` names map a Dvorak character to the QWERTY position that produces it. `DV_S` is `KC_SCLN`, for example. Using those names lets the keymap read as Dvorak while sending the same codes Chrysalis sends today. `Ctrl+S` on the left inner key becomes `LCTL(DV_S)`.
+The Mac does Dvorak in software. The keyboard sends QWERTY positions. QMK ships `keymap_dvorak.h`, whose `DV_*` names map a Dvorak character to the QWERTY position that produces it. `DV_S` is `KC_SCLN`, for example. Using those names lets the keymap read as Dvorak while sending the same codes Chrysalis sends today.
 
 ### How each kind of key translates
 
 | Kaleidoscope / Chrysalis | QMK |
 |---|---|
 | plain key | `DV_*` or `KC_*` |
-| key with modifier, such as `Shift+9` | `DV_LPRN`, `LCTL(DV_S)` |
+| key with modifier, such as `Shift+9` | `DV_LPRN` |
 | Qukeys dual-use modifier (`DUM`) | mod-tap: `LCTL_T(DV_QUOT)` and so on |
 | `ShiftToLayer(n)` | `MO(n)` |
 | `LockLayer(n)` | `TG(n)` |
@@ -189,6 +189,8 @@ The Qukeys values in `Model100.ino`, kept for reference:
 ## F13 leader keys and home-row mods
 
 Etienne starts every herdr-app shortcut with the leader, now F13. Zed keeps `;` as its own leader, and neovim's leader moves from Space to `;` with the same dotfiles change. Two keys on the base layer's home row send it when held: `LPRN_F13` (QMK matrix `[2,7]`, Kaleidoscope r2c0) taps `(`, and `MINS_F13` (`[6,0]`, r2c13) taps `-`. Both are `LT(0, kc)` keys. QMK's mod-taps hold only modifiers, and `LT()` keeps only the low byte of its tap key, so `tap_hold_process_record()` in `tap_hold.c` (called from `process_record_user()`) sends the real tap (`DV_LPRN` is shifted) and registers F13 on a hold. This is QMK's documented `LT(0, kc)` override (`docs/mod_tap.md` in the QMK checkout). A tap sends its character once and ignores the release, so `(` and `-` no longer auto-repeat.
+
+The plain F13 key (`KC_F13`, QMK matrix `[2,1]`, Kaleidoscope r2c6) is the left inner bottom key. It has no tap/hold decision: F13 goes down on press and up on release, on every layer, unless another tap-hold key is still undecided. Saving uses home-row Ctrl: hold `a`, tap `s`. Holding the key alone auto-repeats F13 through macOS.
 
 Same-hand chords use the opposite F13 key, like Shift: Chordal Hold settles an F13 key as a tap when the next key is on the same hand, so pressing Space (a right thumb key) while the right F13 key is still undecided types `- `. Chordal Hold decides only within `TAPPING_TERM`: a hold of the right F13 key longer than that gives F13 before Space, so the right pinky can start F13+Space too. Holding the left F13 key and tapping Space gives F13+Space. F13 is also not available within the Flow Tap window after a letter: a deliberate F13 chord needs a short pause. A same-hand F13 + modifier chord needs both keys held for `TAPPING_TERM`.
 
