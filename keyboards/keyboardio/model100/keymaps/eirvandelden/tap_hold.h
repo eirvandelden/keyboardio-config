@@ -17,7 +17,7 @@
 #define AMPR_CMD LGUI_T(DV_7)     // tap `&`, hold Cmd
 #define LPRN_SFT LSFT_T(DV_9)     // tap `(`, hold Shift
 #define RPRN_SFT LSFT_T(DV_0)     // tap `)`, hold Shift
-#define EQL_CMD  LGUI_T(DV_EQL)   // tap `=`, hold Cmd
+#define EQL_CMD LGUI_T(DV_EQL)    // tap `=`, hold Cmd
 #define SLSH_ALT LALT_T(DV_SLSH)  // tap `/`, hold Alt
 #define ASTR_CTL LCTL_T(DV_8)     // tap `*`, hold Ctrl
 

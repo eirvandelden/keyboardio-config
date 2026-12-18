@@ -797,9 +797,14 @@ TEST_F(TapHold, SymbolKeysHoldTheirModifiers) {
     bool left;
   };
   const Case cases[] = {
-      {TILD_CTL, MOD_BIT(KC_LCTL), true},  {PLUS_ALT, MOD_BIT(KC_LALT), true},  {AMPR_CMD, MOD_BIT(KC_LGUI), true},
-      {LPRN_SFT, MOD_BIT(KC_LSFT), true},  {RPRN_SFT, MOD_BIT(KC_LSFT), false}, {EQL_CMD, MOD_BIT(KC_LGUI), false},
-      {SLSH_ALT, MOD_BIT(KC_LALT), false}, {ASTR_CTL, MOD_BIT(KC_LCTL), false},
+      {TILD_CTL, MOD_BIT(KC_LCTL), true},
+      {PLUS_ALT, MOD_BIT(KC_LALT), true},
+      {AMPR_CMD, MOD_BIT(KC_LGUI), true},
+      {LPRN_SFT, MOD_BIT(KC_LSFT), true},
+      {RPRN_SFT, MOD_BIT(KC_LSFT), false},
+      {EQL_CMD, MOD_BIT(KC_LGUI), false},
+      {SLSH_ALT, MOD_BIT(KC_LALT), false},
+      {ASTR_CTL, MOD_BIT(KC_LCTL), false},
   };
   for (const Case& each : cases) {
     SCOPED_TRACE(each.symbol_key);
