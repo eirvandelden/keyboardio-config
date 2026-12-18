@@ -28,9 +28,9 @@ enum layers { BASE,
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [BASE] = LAYOUT(
     XXXXXXX        , DV_1           , DV_2           , DV_3           , DV_4           , DV_5           , DV_6           , DV_7           , DV_8           , DV_9           , DV_0           , TG(SYMBOLS)    ,
-    DV_LCBR        , DV_QUOT        , DV_COMM        , DV_DOT         , DV_P           , DV_Y           , RM_NEXT        , KC_MPRV        , DV_F           , DV_G           , DV_C           , DV_R           , DV_L           , DV_EQL         ,
+    XXXXXXX        , DV_QUOT        , DV_COMM        , DV_DOT         , DV_P           , DV_Y           , RM_NEXT        , KC_MPRV        , DV_F           , DV_G           , DV_C           , DV_R           , DV_L           , XXXXXXX        ,
     LPRN_F13       , LCTL_T(DV_A)   , LALT_T(DV_O)   , LGUI_T(DV_E)   , LSFT_T(DV_U)   , DV_I           , LGUI(KC_SPC)   , KC_MPLY        , DV_D           , LSFT_T(DV_H)   , LGUI_T(DV_T)   , LALT_T(DV_N)   , LCTL_T(DV_S)   , MINS_F13       ,
-    DV_LBRC        , DV_SCLN        , DV_Q           , DV_J           , DV_K           , DV_X           , LCTL(DV_S)     , KC_MNXT        , DV_B           , DV_M           , DV_W           , DV_V           , DV_Z           , DV_BSLS        ,
+    XXXXXXX        , DV_SCLN        , DV_Q           , DV_J           , DV_K           , DV_X           , LCTL(DV_S)     , KC_MNXT        , DV_B           , DV_M           , DV_W           , DV_V           , DV_Z           , XXXXXXX        ,
     KC_ESC         , KC_BSPC        , KC_ENT         , KC_SPC         , KC_TAB         , KC_DEL         , KC_LSFT        , KC_RSFT        , MO(SYMBOLS)    , MO(NAVIGATION)
   ), [SYMBOLS] = LAYOUT(
     _______     , _______     , _______     , _______     , _______     , _______     , _______     , _______     , _______     , _______     , _______     , _______     ,
