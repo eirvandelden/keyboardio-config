@@ -2,7 +2,7 @@
 
 This guide covers three things: how to put QMK on the Model 100, how to carry the current Chrysalis layout over, and which QMK features are worth opting into.
 
-Written 2026-09-25, updated 2026-12-10. The keymap in `keyboards/keyboardio/model100/keymaps/eirvandelden/keymap.c` was first flashed on 2026-10-02 and kept on 2026-10-05: it is the firmware on the keyboard. It no longer follows the Chrysalis layout: the parity tool and the Chrysalis files are removed, and the keymap is the one copy.
+Written 2026-09-25, updated 2026-12-18. The keymap in `keyboards/keyboardio/model100/keymaps/eirvandelden/keymap.c` was first flashed on 2026-10-02 and kept on 2026-10-05: it is the firmware on the keyboard. It no longer follows the Chrysalis layout: the parity tool and the Chrysalis files are removed, and the keymap is the one copy.
 
 ## Where QMK support stands
 
@@ -109,7 +109,7 @@ The keyboard runs the Chrysalis layout, not the keymap in `Model100.ino` (`keyma
 | Kaleidoscope layer | Reached by | Contents | QMK layer |
 |---|---|---|---|
 | 0 | default | Dvorak letters, mods on the home row, F13 keys at the home-row ends, media keys on the right inner column | `BASE` (0) |
-| 1 | hold left palm key, or `LockLayer(1)` top right | numbers with mods on the home row, `! @ # $ % ^ & * ( )` above them | `NUMBERS` (1) |
+| 1 | hold left palm key, or `LockLayer(1)` top right | plain digits on the top letter row, symbols with the home-row mods on the home row, the other programming symbols on the bottom row | `SYMBOLS` (1) |
 | 2 | hold right palm key | arrows, Home/End/PgUp/PgDn, Insert, Caps Lock, plain mods on the left | `NAVIGATION` (2) |
 | 4 | hold both palm keys | LED controls, volume, track, screen brightness, mute | `MEDIA` (3) |
 
@@ -140,11 +140,15 @@ Key positions do not carry over by number. Kaleidoscope's left hand runs `r0c0`â
 - **Left inner middle key**: Chrysalis sends consumer usage `0x2A2` and labels it "Mission Control", but on the Mac it opened Spotlight. QMK's `KC_MCTL` sends `0x29F` and opens Mission Control, which was wrong. The keymap sends Cmd+Space (`LGUI(KC_SPC)`), Spotlight's own shortcut.
 - **Both-palms layer**: done here as `MO(MEDIA)` on the opposite palm key of layers 1 and 2, as in Chrysalis. QMK's Tri Layer feature (`TRI_LAYER_ENABLE = yes`, `TL_LOWR`/`TL_UPPR`) does the same thing without the extra keys.
 - **The `LEDEffect` toggle appears twice** on the media layer (`r1c12`, `r1c13`). Copied as is.
-- **Mod-tap tap keys must be basic keycodes.** Every dual-use key in my layout already is.
+- **Mod-tap tap keys must be basic keycodes.** Every dual-use key in my layout already is. The symbol keys store the unshifted key, and `tap_character()` in `tap_hold.c` sends the shifted symbol.
 
 ### The keymap
 
 The keymap is `keyboards/keyboardio/model100/keymaps/eirvandelden/keymap.c`. It started as a script-generated draft that matched the Chrysalis export key for key, apart from the Spotlight key (Cmd+Space instead of `0x2A2`) and transparent keys on the base layer (no key). That file is the one copy of the keymap. Its `LAYOUT` grids follow the port's physical key order.
+
+### The symbol layer
+
+Holding the left palm key gives `SYMBOLS`: plain digits on the top letter row, the busiest symbols (`~ + & ( !` and `? ) = / *`) on the home row, and `` ` [ { | # `` and `@ \ } ] $` on the bottom row. `%` and `^` sit on the outer home keys, and `}` and `]` keep their outer keys. The home-row symbols hold the base layer's mod under the same finger: Ctrl, Alt, Cmd, Shift on `a o e u`, and Shift, Cmd, Alt, Ctrl on `h t n s`. Each has a name in `tap_hold.h` after the symbol it types on a tap, such as `LPRN_SFT`. A mod-tap stores only an unshifted key, so `tap_character()` in `tap_hold.c` sends `~ + & ( ) *`; QMK taps `=` and `/` itself. The right palm layer types no symbols now: its keys show the base keys, so `'`, `c` and `r` type letters and the outer home keys stay the F13 keys. The base keys `{` `[` (left) and `=` `\` (right) on the top letter and bottom rows send nothing. `keymap.c` draws the grid above the `keymaps` array.
 
 ## Dual-use timing
 
@@ -158,13 +162,13 @@ The keymap uses QMK's default timing plus three features. This was a choice on 2
 #define SHIFT_FLOW_TAP_TERM 150
 ```
 
-`TAPPING_TERM` is 250 ms, QMK's starting point for home-row mods and the old Kaleidoscope hold timeout (`QUICK_TAP_TERM` follows it). The three values come from the typing profile of 2026-12-10 (below). Permissive Hold makes a mod-tap a hold when another key is pressed and released inside it. QMK's documentation says Chordal Hold is meant to be used with Permissive Hold or Hold On Other Key Press, and without one of them it adds nothing for opposite-hand chords. Flow Tap keeps the home-row modifiers from firing while typing. Flow Tap is not a copy of the Qukeys minimum prior interval: it is off during some modifier chords and while a tap-hold is undecided. `is_flow_tap_key()` in `tap_hold.c` is QMK's default set (letters, space, `.`, `,`, `;`, `/`) plus the digits and the key that types `-`, so a fast `10-5` on the numbers layer never triggers a mod or F13.
+`TAPPING_TERM` is 250 ms, QMK's starting point for home-row mods and the old Kaleidoscope hold timeout (`QUICK_TAP_TERM` follows it). The three values come from the typing profile of 2026-12-10 (below). Permissive Hold makes a mod-tap a hold when another key is pressed and released inside it. QMK's documentation says Chordal Hold is meant to be used with Permissive Hold or Hold On Other Key Press, and without one of them it adds nothing for opposite-hand chords. Flow Tap keeps the home-row modifiers from firing while typing. Flow Tap is not a copy of the Qukeys minimum prior interval: it is off during some modifier chords and while a tap-hold is undecided. `is_flow_tap_key()` in `tap_hold.c` is QMK's default set (letters, space, `.`, `,`, `;`, `/`) plus the digits and the key that types `-`, so a fast `10-5` on the symbol layer never triggers F13 (the digits are plain keys there; `DigitsAndMinusFastNeverTriggerF13` proves it).
 
 The tap-hold code lives in `tap_hold.c` in the keymap folder, not in `keymap.c`, so the host tests can compile it on its own. `PERMISSIVE_HOLD_PER_KEY` keeps Permissive Hold on for every key except tap-hold keys in a same-hand roll, as described below.
 
 ### Shift Flow Tap window
 
-The Shift mod-taps (`u` and `h` on the base layer, `4` and `7` on the numbers layer) get their own, shorter Flow Tap window, `SHIFT_FLOW_TAP_TERM` (150 ms), through `get_flow_tap_term()` in `tap_hold.c`. Shift right after a letter is ordinary typing (`word?`), so a Shift key pressed after that window is free to be a hold, while a Shift key pressed inside it is a tap: a roll such as `he` or `tE` must not give a capital.
+The Shift mod-taps (`u` and `h` on the base layer, `(` and `)` on the symbol layer) get their own, shorter Flow Tap window, `SHIFT_FLOW_TAP_TERM` (150 ms), through `get_flow_tap_term()` in `tap_hold.c`. Shift right after a letter is ordinary typing (`word?`), so a Shift key pressed after that window is free to be a hold, while a Shift key pressed inside it is a tap: a roll such as `he` or `tE` must not give a capital.
 
 A Shift mod-tap that settles as a tap sends its letter once on press and ignores the release (`tap_hold_process_record()`, a one-shot tap). Earlier, with Flow Tap on `p`, typing `word?` at speed gave `ppp/`: the Shift key followed a letter within 150 ms, Flow Tap settled it as a tap, and macOS key repeat typed more `p` while the key stayed down. The one-shot tap puts no key down, so nothing repeats. The cost: holding `u` or `h` no longer auto-repeats.
 
@@ -188,7 +192,7 @@ Etienne starts every herdr-app shortcut with the leader, now F13. Zed keeps `;` 
 
 Same-hand chords use the opposite F13 key, like Shift: Chordal Hold settles an F13 key as a tap when the next key is on the same hand, so pressing Space (a right thumb key) while the right F13 key is still undecided types `- `. Chordal Hold decides only within `TAPPING_TERM`: a hold of the right F13 key longer than that gives F13 before Space, so the right pinky can start F13+Space too. Holding the left F13 key and tapping Space gives F13+Space. F13 is also not available within the Flow Tap window after a letter: a deliberate F13 chord needs a short pause. A same-hand F13 + modifier chord needs both keys held for `TAPPING_TERM`.
 
-The base layer's home-row mods are `a o e u` (Ctrl, Alt, Cmd, Shift) and `h t n s` (Shift, Cmd, Alt, Ctrl); row 1 is plain `' , . p y` and `f g c r l`. The numbers layer has its digits on the home row with the same mods, and `! @ # $ %` and `^ & * ( )` above them. The navigation layer is unchanged. The roll rule, Flow Tap and the Shift window above keep fast typing from misfiring. If a keyboard check shows misfires that two rounds of tuning `SHIFT_FLOW_TAP_TERM` do not fix, the mods go back to row 1 and the F13 keys stay.
+The base layer's home-row mods are `a o e u` (Ctrl, Alt, Cmd, Shift) and `h t n s` (Shift, Cmd, Alt, Ctrl); row 1 is plain `' , . p y` and `f g c r l`. The symbol layer has plain digits on the top letter row and its symbol keys on the home row with the same mods. The navigation layer is unchanged. The roll rule, Flow Tap and the Shift window above keep fast typing from misfiring. If a keyboard check shows misfires that two rounds of tuning `SHIFT_FLOW_TAP_TERM` do not fix, the mods go back to row 1 and the F13 keys stay.
 
 ## Typing profile
 
@@ -250,7 +254,7 @@ The trade-off: a deliberate same-hand multi-modifier chord, such as `c` + `l` + 
 
 ### Left-side modifiers
 
-Every dual-use Shift, Command, Alt and Control key sends the left-side variant: `LCTL_T(DV_A)`, `LALT_T(DV_O)`, `LGUI_T(DV_E)`, `LSFT_T(DV_U)` and their right-hand mirrors on the base layer, the same digits-with-mods on the numbers layer, `LGUI_T(DV_EQL)` on the navigation layer. The Chrysalis layout kept the right-side variants; QMK has no reason to.
+Every dual-use Shift, Command, Alt and Control key sends the left-side variant: `LCTL_T(DV_A)`, `LALT_T(DV_O)`, `LGUI_T(DV_E)`, `LSFT_T(DV_U)` and their right-hand mirrors on the base layer, the symbol keys on the symbol layer. The Chrysalis layout kept the right-side variants; QMK has no reason to.
 
 ### Host tests
 
