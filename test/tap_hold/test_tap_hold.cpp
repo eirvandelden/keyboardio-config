@@ -901,6 +901,20 @@ TEST_F(TapHold, SymbolKeyTapThenHoldDoesNotRepeat) {
   EXPECT_EQ(non_shift_mods(), 0);
 }
 
+// No Retro Tapping: a lone hold settles as Shift, as the base home-row mods do.
+TEST_F(TapHold, SymbolKeyHeldAloneTypesNothing) {
+  TestDriver driver;
+  auto key_paren = KeymapKey(0, 4, 1, LPRN_SFT);
+  set_keymap({key_paren});
+  record_reports(driver);
+
+  play({PRESS(key_paren, 1000), RELEASE(key_paren, 0)});
+
+  EXPECT_TRUE(typed.empty());
+  EXPECT_EQ(all_mods(), MOD_BIT(KC_LSFT));
+  EXPECT_TRUE(keys_down().empty());
+}
+
 TEST_F(TapHold, FlowTapTermsOfSymbolKeys) {
   keyrecord_t record = {};
   EXPECT_EQ(get_flow_tap_term(LPRN_SFT, &record, KC_A), SHIFT_FLOW_TAP_TERM);
