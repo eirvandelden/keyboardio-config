@@ -660,11 +660,11 @@ TEST_F(TapHold, HomeRowShiftAfterShiftWindowShifts) {
   EXPECT_EQ(typed_mods.back(), MOD_BIT(KC_LSFT));
 }
 
-// `10-5` on NUMBERS: `1` (left, Ctrl), `0` (right, Ctrl), `-`, `5`.
-TEST_F(TapHold, DigitsFastNeverTriggerModsOrF13) {
+// `10-5` with plain digits: `1` (left), `0` (right), `-`, `5`.
+TEST_F(TapHold, DigitsAndMinusFastNeverTriggerF13) {
   TestDriver driver;
-  auto key_1 = KeymapKey(0, 6, 1, LCTL_T(DV_1));
-  auto key_0 = KeymapKey(0, 0, 2, LCTL_T(DV_0));
+  auto key_1 = KeymapKey(0, 6, 1, DV_1);
+  auto key_0 = KeymapKey(0, 0, 2, DV_0);
   auto key_minus = KeymapKey(0, 0, 3, MINS_F13);
   auto key_5 = KeymapKey(0, 2, 1, KC_5);
   set_keymap({key_1, key_0, key_minus, key_5});
@@ -745,6 +745,12 @@ TEST_F(TapHold, ProcessRecordPassesOtherKeysThrough) {
   EXPECT_TRUE(tap_hold_process_record(KC_A, &record));
   EXPECT_TRUE(tap_hold_process_record(LGUI_T(DV_E), &record));
   EXPECT_TRUE(tap_hold_process_record(MO(1), &record));
+  EXPECT_TRUE(tap_hold_process_record(DV_EXLM, &record));
+  EXPECT_TRUE(tap_hold_process_record(DV_1, &record));
+  EXPECT_TRUE(tap_hold_process_record(TILD_CTL, &record));  // held: QMK holds Ctrl
+  keyrecord_t tapped = {.event = MAKE_KEYEVENT(0, 0, true), .tap = {.count = 1}};
+  EXPECT_TRUE(tap_hold_process_record(EQL_CMD, &tapped));  // QMK taps `=` itself
+  EXPECT_TRUE(tap_hold_process_record(SLSH_ALT, &tapped));
 }
 
 // --- Symbol keys ------------------------------------------------------------
@@ -760,4 +766,160 @@ TEST_F(TapHold, ShiftSymbolKeyTapTypesParenNotNine) {
 
   EXPECT_EQ(typed, (std::vector<uint8_t>{KC_9}));
   EXPECT_EQ(typed_mods, (std::vector<uint8_t>{MOD_BIT(KC_LSFT)}));
+}
+
+TEST_F(TapHold, SymbolKeysTapTheirSymbols) {
+  TestDriver driver;
+  auto key_tild = KeymapKey(0, 0, 0, TILD_CTL);
+  auto key_plus = KeymapKey(0, 1, 0, PLUS_ALT);
+  auto key_ampr = KeymapKey(0, 2, 0, AMPR_CMD);
+  auto key_rprn = KeymapKey(0, 0, 2, RPRN_SFT);
+  auto key_eql = KeymapKey(0, 1, 2, EQL_CMD);
+  auto key_slsh = KeymapKey(0, 2, 2, SLSH_ALT);
+  auto key_astr = KeymapKey(0, 3, 2, ASTR_CTL);
+  set_keymap({key_tild, key_plus, key_ampr, key_rprn, key_eql, key_slsh, key_astr});
+  record_reports(driver);
+
+  play({PRESS(key_tild, 50), RELEASE(key_tild, 300), PRESS(key_plus, 50), RELEASE(key_plus, 300), PRESS(key_ampr, 50),
+        RELEASE(key_ampr, 300), PRESS(key_rprn, 50), RELEASE(key_rprn, 300), PRESS(key_eql, 50), RELEASE(key_eql, 300),
+        PRESS(key_slsh, 50), RELEASE(key_slsh, 300), PRESS(key_astr, 50), RELEASE(key_astr, 0)});
+
+  uint8_t shift = MOD_BIT(KC_LSFT);
+  EXPECT_EQ(typed, (std::vector<uint8_t>{KC_GRV, KC_RBRC, KC_7, KC_0, KC_RBRC, KC_LBRC, KC_8}));
+  EXPECT_EQ(typed_mods, (std::vector<uint8_t>{shift, shift, shift, shift, 0, 0, shift}));
+}
+
+TEST_F(TapHold, SymbolKeysHoldTheirModifiers) {
+  TestDriver driver;
+  struct Case {
+    uint16_t symbol_key;
+    uint8_t mod;
+    bool left;
+  };
+  const Case cases[] = {
+      {TILD_CTL, MOD_BIT(KC_LCTL), true},  {PLUS_ALT, MOD_BIT(KC_LALT), true},  {AMPR_CMD, MOD_BIT(KC_LGUI), true},
+      {LPRN_SFT, MOD_BIT(KC_LSFT), true},  {RPRN_SFT, MOD_BIT(KC_LSFT), false}, {EQL_CMD, MOD_BIT(KC_LGUI), false},
+      {SLSH_ALT, MOD_BIT(KC_LALT), false}, {ASTR_CTL, MOD_BIT(KC_LCTL), false},
+  };
+  for (const Case& each : cases) {
+    SCOPED_TRACE(each.symbol_key);
+    auto key_symbol = KeymapKey(0, 0, each.left ? 0 : 2, each.symbol_key);
+    auto key_other = KeymapKey(0, 5, each.left ? 2 : 0, KC_A);
+    set_keymap({key_symbol, key_other});
+    record_reports(driver);
+    typed.clear();
+    mods_seen.clear();
+
+    play({PRESS(key_symbol, 20), PRESS(key_other, 20), RELEASE(key_other, 20), RELEASE(key_symbol, 0)});
+
+    EXPECT_EQ(all_mods(), each.mod);
+    EXPECT_EQ(typed, (std::vector<uint8_t>{KC_A}));
+  }
+}
+
+// `(` then a space on the same hand: Chordal Hold settles the symbol key as a tap.
+TEST_F(TapHold, SymbolKeyWithSameHandKeyTypesSymbol) {
+  TestDriver driver;
+  auto key_paren = KeymapKey(0, 0, 0, LPRN_SFT);
+  auto key_space = KeymapKey(0, 5, 1, KC_SPC);
+  set_keymap({key_paren, key_space});
+  record_reports(driver);
+
+  play({PRESS(key_paren, 20), PRESS(key_space, 20), RELEASE(key_space, 20), RELEASE(key_paren, 0)});
+
+  EXPECT_EQ(typed, (std::vector<uint8_t>{KC_9, KC_SPC}));
+  EXPECT_EQ(non_shift_mods(), 0);
+}
+
+// `&(` rolled, then a right-hand key nested inside the roll.
+TEST_F(TapHold, SymbolRollWithNestedKeyTypesSymbols) {
+  TestDriver driver;
+  auto key_ampr = KeymapKey(0, 2, 0, AMPR_CMD);
+  auto key_paren = KeymapKey(0, 3, 0, LPRN_SFT);
+  auto key_x = KeymapKey(0, 3, 2, KC_X);
+  set_keymap({key_ampr, key_paren, key_x});
+  record_reports(driver);
+
+  play({PRESS(key_ampr, 30), PRESS(key_paren, 30), PRESS(key_x, 20), RELEASE(key_x, 20), RELEASE(key_ampr, 20),
+        RELEASE(key_paren, 0)});
+
+  EXPECT_EQ(typed, (std::vector<uint8_t>{KC_7, KC_9, KC_X}));
+  EXPECT_EQ(non_shift_mods(), 0);
+  EXPECT_EQ(typed_mods.back(), 0);
+}
+
+// Accepted Permissive Hold result: after a pause, `(` held while `)` is tapped
+// inside it is Shift, so only `)` types.
+TEST_F(TapHold, ParenPairOverlapAfterPauseShifts) {
+  TestDriver driver;
+  auto key_lparen = KeymapKey(0, 0, 0, LPRN_SFT);
+  auto key_rparen = KeymapKey(0, 0, 2, RPRN_SFT);
+  set_keymap({key_lparen, key_rparen});
+  record_reports(driver);
+
+  play({PRESS(key_lparen, 30), PRESS(key_rparen, 30), RELEASE(key_rparen, 30), RELEASE(key_lparen, 0)});
+
+  EXPECT_EQ(typed, (std::vector<uint8_t>{KC_0}));
+  EXPECT_EQ(typed_mods, (std::vector<uint8_t>{MOD_BIT(KC_LSFT)}));
+}
+
+// A flow-tapped symbol key stays down for a second; the host must see one
+// character and no key held down.
+TEST_F(TapHold, FlowTappedSymbolKeySendsOneCharacterWhileHeld) {
+  TestDriver driver;
+  auto key_l = KeymapKey(0, 3, 2, KC_L);
+  auto key_ampr = KeymapKey(0, 2, 0, AMPR_CMD);
+  set_keymap({key_l, key_ampr});
+  record_reports(driver);
+
+  play({PRESS(key_l, 10), RELEASE(key_l, 30), PRESS(key_ampr, 1000)});
+  EXPECT_TRUE(keys_down().empty());
+  play({RELEASE(key_ampr, 0)});
+
+  EXPECT_EQ(typed, (std::vector<uint8_t>{KC_L, KC_7}));
+  EXPECT_EQ(non_shift_mods(), 0);
+}
+
+TEST_F(TapHold, SymbolKeyTapThenHoldDoesNotRepeat) {
+  TestDriver driver;
+  auto key_ampr = KeymapKey(0, 2, 0, AMPR_CMD);
+  set_keymap({key_ampr});
+  record_reports(driver);
+
+  play({PRESS(key_ampr, 30), RELEASE(key_ampr, 30), PRESS(key_ampr, 1000)});
+  EXPECT_TRUE(keys_down().empty());
+  play({RELEASE(key_ampr, 0)});
+
+  EXPECT_EQ(typed, (std::vector<uint8_t>{KC_7, KC_7}));
+  EXPECT_EQ(non_shift_mods(), 0);
+}
+
+TEST_F(TapHold, FlowTapTermsOfSymbolKeys) {
+  keyrecord_t record = {};
+  EXPECT_EQ(get_flow_tap_term(LPRN_SFT, &record, KC_A), SHIFT_FLOW_TAP_TERM);
+  EXPECT_EQ(get_flow_tap_term(RPRN_SFT, &record, KC_A), SHIFT_FLOW_TAP_TERM);
+  EXPECT_EQ(get_flow_tap_term(AMPR_CMD, &record, KC_A), FLOW_TAP_TERM);
+  EXPECT_EQ(get_flow_tap_term(ASTR_CTL, &record, KC_A), FLOW_TAP_TERM);
+  EXPECT_EQ(get_flow_tap_term(TILD_CTL, &record, KC_A), 0);
+  EXPECT_EQ(get_flow_tap_term(PLUS_ALT, &record, KC_A), 0);
+  EXPECT_EQ(get_flow_tap_term(EQL_CMD, &record, KC_A), 0);
+  EXPECT_EQ(get_flow_tap_term(SLSH_ALT, &record, KC_A), 0);
+}
+
+// `(1*2)` typed fast: `(` `1` `2` on the left hand, `*` `)` on the right.
+TEST_F(TapHold, SymbolExpressionFastTypesSymbols) {
+  TestDriver driver;
+  auto key_lparen = KeymapKey(0, 4, 1, LPRN_SFT);
+  auto key_1 = KeymapKey(0, 1, 0, KC_1);
+  auto key_astr = KeymapKey(0, 2, 2, ASTR_CTL);
+  auto key_2 = KeymapKey(0, 2, 0, KC_2);
+  auto key_rparen = KeymapKey(0, 1, 2, RPRN_SFT);
+  set_keymap({key_lparen, key_1, key_astr, key_2, key_rparen});
+  record_reports(driver);
+
+  play({PRESS(key_lparen, 40), PRESS(key_1, 30), RELEASE(key_lparen, 30), PRESS(key_astr, 40), RELEASE(key_1, 20),
+        PRESS(key_2, 30), RELEASE(key_astr, 30), PRESS(key_rparen, 40), RELEASE(key_2, 20), RELEASE(key_rparen, 0)});
+
+  EXPECT_EQ(typed, (std::vector<uint8_t>{KC_9, KC_1, KC_8, KC_2, KC_0}));
+  EXPECT_EQ(non_shift_mods(), 0);
 }
