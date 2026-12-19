@@ -16,7 +16,8 @@ static bool is_shift_mod_tap(uint16_t keycode) {
 }
 
 // QMK's default set (letters, space, `.`, `,`, `;`, `/`) plus the digits and the
-// key that types `-`, which covers the F13 keys' tap keys.
+// key that types `-`, which covers the F13 keys' tap keys and the symbol keys
+// that store a digit (`&` `(` `)` `*`).
 bool is_flow_tap_key(uint16_t keycode) {
   if ((get_mods() & (MOD_MASK_CG | MOD_BIT_LALT)) != 0) {
     return false;  // Hotkeys are not typing.
@@ -100,10 +101,32 @@ bool get_permissive_hold(uint16_t keycode, keyrecord_t* record) {
   return !is_rolled(record->event.key);
 }
 
-// The character a tapped F13 key or Shift mod-tap sends.
+// The character a tap of this key types, sent by tap_hold_process_record(), or
+// KC_NO when QMK types the tap itself. The one place that says which symbol
+// each symbol key types.
 static uint16_t tap_character(uint16_t keycode) {
-  return keycode == LPRN_F13 ? DV_LPRN : keycode == MINS_F13 ? DV_MINS
-                                                             : QK_MOD_TAP_GET_TAP_KEYCODE(keycode);
+  switch (keycode) {
+    case LPRN_F13:
+      return DV_LPRN;
+    case MINS_F13:
+      return DV_MINS;
+    case TILD_CTL:
+      return DV_TILD;
+    case PLUS_ALT:
+      return DV_PLUS;
+    case AMPR_CMD:
+      return DV_AMPR;
+    case LPRN_SFT:
+      return DV_LPRN;
+    case RPRN_SFT:
+      return DV_RPRN;
+    case ASTR_CTL:
+      return DV_ASTR;
+  }
+  // EQL_CMD and SLSH_ALT store their own symbol: QMK taps them, so they
+  // auto-repeat like the base Cmd and Alt letters.
+  // A base-layer Shift letter types its own letter.
+  return is_shift_mod_tap(keycode) ? QK_MOD_TAP_GET_TAP_KEYCODE(keycode) : KC_NO;
 }
 
 static bool is_f13_key(uint16_t keycode) {
@@ -111,18 +134,19 @@ static bool is_f13_key(uint16_t keycode) {
 }
 
 bool tap_hold_process_record(uint16_t keycode, keyrecord_t* record) {
-  if (!is_f13_key(keycode) && !is_shift_mod_tap(keycode)) {
-    return true;
+  uint16_t character = tap_character(keycode);
+  if (character == KC_NO) {
+    return true;  // QMK handles every other key.
   }
   if (record->tap.count == 0) {
-    if (is_f13_key(keycode)) {
-      record->event.pressed ? register_code(KC_F13) : unregister_code(KC_F13);
-      return false;
+    if (!is_f13_key(keycode)) {
+      return true;  // QMK holds the modifier.
     }
-    return true;
+    record->event.pressed ? register_code(KC_F13) : unregister_code(KC_F13);
+    return false;
   }
   if (record->event.pressed) {
-    tap_code16(tap_character(keycode));
+    tap_code16(character);
   }
   return false;
 }
