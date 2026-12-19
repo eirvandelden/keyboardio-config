@@ -745,6 +745,7 @@ TEST_F(TapHold, ProcessRecordPassesOtherKeysThrough) {
   EXPECT_TRUE(tap_hold_process_record(KC_A, &record));
   EXPECT_TRUE(tap_hold_process_record(LGUI_T(DV_E), &record));
   EXPECT_TRUE(tap_hold_process_record(MO(1), &record));
+  EXPECT_TRUE(tap_hold_process_record(KC_F13, &record));
   EXPECT_TRUE(tap_hold_process_record(DV_EXLM, &record));
   EXPECT_TRUE(tap_hold_process_record(DV_1, &record));
   EXPECT_TRUE(tap_hold_process_record(TILD_CTL, &record));  // held: QMK holds Ctrl
