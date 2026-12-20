@@ -10,7 +10,7 @@ extern "C" {
 #include "tap_hold.h"
 }
 
-using testing::_;
+using testing::_;  // EXPECT_NO_REPORT expands to a bare `_`.
 using testing::InSequence;
 
 // Matrix halves as tap_hold.c reads them: rows 0-1 are the left hand and
@@ -24,7 +24,7 @@ class Macros : public TestFixture {
     EXPECT_EMPTY_REPORT(driver);
   }
 
-  void tap_scan(KeymapKey& key, bool pressed) {
+  void press_or_release(KeymapKey& key, bool pressed) {
     pressed ? key.press() : key.release();
     run_one_scan_loop();
   }
@@ -39,11 +39,11 @@ TEST_F(Macros, F13SpaceKeySendsF13ThenSpaceOnPress) {
     InSequence seq;
     expect_f13_space(driver);
   }
-  tap_scan(key, true);
+  press_or_release(key, true);
   testing::Mock::VerifyAndClearExpectations(&driver);
 
   EXPECT_NO_REPORT(driver);
-  tap_scan(key, false);
+  press_or_release(key, false);
 }
 
 TEST_F(Macros, F13SpaceKeyHeldDoesNotRepeat) {
@@ -55,12 +55,12 @@ TEST_F(Macros, F13SpaceKeyHeldDoesNotRepeat) {
     InSequence seq;
     expect_f13_space(driver);
   }
-  tap_scan(key, true);
+  press_or_release(key, true);
   testing::Mock::VerifyAndClearExpectations(&driver);
 
   EXPECT_NO_REPORT(driver);
   idle_for(1000);
-  tap_scan(key, false);
+  press_or_release(key, false);
 }
 
 TEST_F(Macros, F13SpaceKeyEachPressSendsOnce) {
@@ -73,11 +73,11 @@ TEST_F(Macros, F13SpaceKeyEachPressSendsOnce) {
     expect_f13_space(driver);
     expect_f13_space(driver);
   }
-  tap_scan(key, true);
-  tap_scan(key, false);
+  press_or_release(key, true);
+  press_or_release(key, false);
   idle_for(50);
-  tap_scan(key, true);
-  tap_scan(key, false);
+  press_or_release(key, true);
+  press_or_release(key, false);
 }
 
 TEST_F(Macros, F13SpaceKeyWorksOnUpperLayer) {
@@ -87,17 +87,17 @@ TEST_F(Macros, F13SpaceKeyWorksOnUpperLayer) {
   auto key_transparent = KeymapKey(1, 1, 0, KC_TRNS);
   set_keymap({palm, key, key_transparent});
 
-  tap_scan(palm, true);
+  press_or_release(palm, true);
   {
     InSequence seq;
     expect_f13_space(driver);
   }
-  tap_scan(key, true);
+  press_or_release(key, true);
   testing::Mock::VerifyAndClearExpectations(&driver);
 
   EXPECT_NO_REPORT(driver);
-  tap_scan(key, false);
-  tap_scan(palm, false);
+  press_or_release(key, false);
+  press_or_release(palm, false);
 }
 
 TEST_F(Macros, F13SpaceKeyWhileF13HeldReleasesF13) {
@@ -107,7 +107,7 @@ TEST_F(Macros, F13SpaceKeyWhileF13HeldReleasesF13) {
   set_keymap({key_minus, key});
 
   EXPECT_REPORT(driver, (KC_F13));
-  tap_scan(key_minus, true);
+  press_or_release(key_minus, true);
   idle_for(TAPPING_TERM + 50);
   testing::Mock::VerifyAndClearExpectations(&driver);
 
@@ -120,12 +120,12 @@ TEST_F(Macros, F13SpaceKeyWhileF13HeldReleasesF13) {
     EXPECT_REPORT(driver, (KC_F13));
     EXPECT_EMPTY_REPORT(driver);
   }
-  tap_scan(key, true);
-  tap_scan(key, false);
+  press_or_release(key, true);
+  press_or_release(key, false);
   testing::Mock::VerifyAndClearExpectations(&driver);
 
   EXPECT_NO_REPORT(driver);
-  tap_scan(key_minus, false);
+  press_or_release(key_minus, false);
 }
 
 TEST_F(Macros, F13SpaceKeyWithHeldCmdSendsCmd) {
@@ -135,7 +135,7 @@ TEST_F(Macros, F13SpaceKeyWithHeldCmdSendsCmd) {
   set_keymap({key_cmd, key});
 
   EXPECT_REPORT(driver, (KC_LGUI));
-  tap_scan(key_cmd, true);
+  press_or_release(key_cmd, true);
   idle_for(TAPPING_TERM + 50);
   testing::Mock::VerifyAndClearExpectations(&driver);
 
@@ -146,12 +146,12 @@ TEST_F(Macros, F13SpaceKeyWithHeldCmdSendsCmd) {
     EXPECT_REPORT(driver, (KC_LGUI, KC_F13));
     EXPECT_REPORT(driver, (KC_LGUI));
   }
-  tap_scan(key, true);
-  tap_scan(key, false);
+  press_or_release(key, true);
+  press_or_release(key, false);
   testing::Mock::VerifyAndClearExpectations(&driver);
 
-  EXPECT_REPORT(driver, ());
-  tap_scan(key_cmd, false);
+  EXPECT_EMPTY_REPORT(driver);
+  press_or_release(key_cmd, false);
 }
 
 TEST_F(Macros, MacrosProcessRecordClaimsOnlyF13Space) {
