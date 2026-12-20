@@ -10,6 +10,7 @@
 #include "test_keymap_key.hpp"
 
 extern "C" {
+#include "macros.h"
 #include "tap_hold.h"
 }
 
@@ -730,6 +731,7 @@ TEST_F(TapHold, IsFlowTapKeyAcceptsF13KeysDigitsAndLetters) {
   EXPECT_TRUE(is_flow_tap_key(LGUI_T(DV_E)));
   EXPECT_TRUE(is_flow_tap_key(KC_SPC));
   EXPECT_FALSE(is_flow_tap_key(KC_ENT));
+  EXPECT_FALSE(is_flow_tap_key(F13_SPC));
 }
 
 TEST_F(TapHold, GetFlowTapTermGivesShiftItsOwnWindow) {
@@ -738,6 +740,7 @@ TEST_F(TapHold, GetFlowTapTermGivesShiftItsOwnWindow) {
   EXPECT_EQ(get_flow_tap_term(LGUI_T(DV_E), &record, KC_A), FLOW_TAP_TERM);
   EXPECT_EQ(get_flow_tap_term(MINS_F13, &record, KC_A), FLOW_TAP_TERM);
   EXPECT_EQ(get_flow_tap_term(LSFT_T(DV_U), &record, KC_ENT), 0);
+  EXPECT_EQ(get_flow_tap_term(LGUI_T(DV_E), &record, F13_SPC), 0);
 }
 
 TEST_F(TapHold, ProcessRecordPassesOtherKeysThrough) {

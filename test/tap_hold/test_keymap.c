@@ -1,5 +1,6 @@
-// The real tap-hold code (tap_hold.c) and settings (keymap_config.h) are
+// The real tap-hold code (tap_hold.c), macros (macros.c) and settings (keymap_config.h) are
 // under test. Keycodes and key positions come from the tests themselves.
+#include "macros.h"
 #include "quantum.h"
 #include "tap_hold.h"
 
@@ -13,5 +14,5 @@ bool pre_process_record_user(uint16_t keycode, keyrecord_t* record) {
 }
 
 bool process_record_user(uint16_t keycode, keyrecord_t* record) {
-  return tap_hold_process_record(keycode, record);
+  return macros_process_record(keycode, record) && tap_hold_process_record(keycode, record);
 }
