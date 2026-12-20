@@ -1,5 +1,6 @@
 #include QMK_KEYBOARD_H
 #include "keymap_dvorak.h"
+#include "macros.h"
 #include "tap_hold.h"
 #ifdef TYPING_PROFILE
 #include "typing_profile.h"
@@ -30,7 +31,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     XXXXXXX        , DV_1           , DV_2           , DV_3           , DV_4           , DV_5           , DV_6           , DV_7           , DV_8           , DV_9           , DV_0           , TG(SYMBOLS)    ,
     XXXXXXX        , DV_QUOT        , DV_COMM        , DV_DOT         , DV_P           , DV_Y           , RM_NEXT        , KC_MPRV        , DV_F           , DV_G           , DV_C           , DV_R           , DV_L           , XXXXXXX        ,
     LPRN_F13       , LCTL_T(DV_A)   , LALT_T(DV_O)   , LGUI_T(DV_E)   , LSFT_T(DV_U)   , DV_I           , LGUI(KC_SPC)   , KC_MPLY        , DV_D           , LSFT_T(DV_H)   , LGUI_T(DV_T)   , LALT_T(DV_N)   , LCTL_T(DV_S)   , MINS_F13       ,
-    XXXXXXX        , DV_SCLN        , DV_Q           , DV_J           , DV_K           , DV_X           , KC_F13         , KC_MNXT        , DV_B           , DV_M           , DV_W           , DV_V           , DV_Z           , XXXXXXX        ,
+    XXXXXXX        , DV_SCLN        , DV_Q           , DV_J           , DV_K           , DV_X           , F13_SPC        , KC_MNXT        , DV_B           , DV_M           , DV_W           , DV_V           , DV_Z           , XXXXXXX        ,
     KC_ESC         , KC_BSPC        , KC_ENT         , KC_SPC         , KC_TAB         , KC_DEL         , KC_LSFT        , KC_RSFT        , MO(SYMBOLS)    , MO(NAVIGATION)
   ), [SYMBOLS] = LAYOUT(
     _______        , _______        , _______        , _______        , _______        , _______        , _______        , _______        , _______        , _______        , _______        , _______        ,
@@ -93,7 +94,7 @@ bool pre_process_record_user(uint16_t keycode, keyrecord_t* record) {
 }
 
 bool process_record_user(uint16_t keycode, keyrecord_t* record) {
-  return tap_hold_process_record(keycode, record);
+  return macros_process_record(keycode, record) && tap_hold_process_record(keycode, record);
 }
 
 // Start with the lights off on every power-up, as Kaleidoscope returned to its

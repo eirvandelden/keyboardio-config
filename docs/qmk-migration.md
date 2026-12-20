@@ -108,7 +108,7 @@ The keyboard runs the Chrysalis layout, not the keymap in `Model100.ino` (`keyma
 
 | Kaleidoscope layer | Reached by | Contents | QMK layer |
 |---|---|---|---|
-| 0 | default | Dvorak letters, mods on the home row, F13 keys at the home-row ends, a plain F13 key at the left inner bottom, media keys on the right inner column | `BASE` (0) |
+| 0 | default | Dvorak letters, mods on the home row, F13 keys at the home-row ends, an F13+Space key at the left inner bottom, media keys on the right inner column | `BASE` (0) |
 | 1 | hold left palm key, or `LockLayer(1)` top right | plain digits on the top letter row, symbols with the home-row mods on the home row, the other programming symbols on the bottom row | `SYMBOLS` (1) |
 | 2 | hold right palm key | arrows, Home/End/PgUp/PgDn, Insert, Caps Lock, plain mods on the left | `NAVIGATION` (2) |
 | 4 | hold both palm keys | LED controls, volume, track, screen brightness, mute | `MEDIA` (3) |
@@ -190,7 +190,7 @@ The Qukeys values in `Model100.ino`, kept for reference:
 
 Etienne starts every herdr-app shortcut with the leader, now F13. Zed keeps `;` as its own leader, and neovim's leader moves from Space to `;` with the same dotfiles change. Two keys on the base layer's home row send it when held: `LPRN_F13` (QMK matrix `[2,7]`, Kaleidoscope r2c0) taps `(`, and `MINS_F13` (`[6,0]`, r2c13) taps `-`. Both are `LT(0, kc)` keys. QMK's mod-taps hold only modifiers, and `LT()` keeps only the low byte of its tap key, so `tap_hold_process_record()` in `tap_hold.c` (called from `process_record_user()`) sends the real tap (`DV_LPRN` is shifted) and registers F13 on a hold. This is QMK's documented `LT(0, kc)` override (`docs/mod_tap.md` in the QMK checkout). A tap sends its character once and ignores the release, so `(` and `-` no longer auto-repeat.
 
-The plain F13 key (`KC_F13`, QMK matrix `[2,1]`, Kaleidoscope r2c6) is the left inner bottom key. It has no tap/hold decision: F13 goes down on press and up on release, on every layer, unless another tap-hold key is still undecided. Saving uses home-row Ctrl: hold `a`, tap `s`. Holding the key alone auto-repeats F13 through macOS.
+The F13+Space key (`F13_SPC`, QMK matrix `[2,1]`, Kaleidoscope r2c6) is the left inner bottom key. One press sends F13 down, Space down, Space up and F13 up, so one key starts herdr-app's leader followed by Space. Release sends nothing, so holding it never repeats F13 or Space. It works on every layer, and it sends once an undecided tap-hold key has settled. It is not a tap-hold key. `macros_process_record()` in `macros.c` (called from `process_record_user()`) sends it with `SEND_STRING` on the QMK macro keycode `QK_MACRO_0`. F13 alone now comes only from holding `(` or `-`. The key releases an F13 that one of them still holds, and a held modifier goes with it (Cmd+F13+Space). If a keyboard check shows a missed Space, add `SS_DELAY(n)` after `SS_DOWN(X_F13)`.
 
 Same-hand chords use the opposite F13 key, like Shift: Chordal Hold settles an F13 key as a tap when the next key is on the same hand, so pressing Space (a right thumb key) while the right F13 key is still undecided types `- `. Chordal Hold decides only within `TAPPING_TERM`: a hold of the right F13 key longer than that gives F13 before Space, so the right pinky can start F13+Space too. Holding the left F13 key and tapping Space gives F13+Space. F13 is also not available within the Flow Tap window after a letter: a deliberate F13 chord needs a short pause. A same-hand F13 + modifier chord needs both keys held for `TAPPING_TERM`.
 
@@ -260,7 +260,7 @@ Every dual-use Shift, Command, Alt and Control key sends the left-side variant: 
 
 ### Host tests
 
-`bin/tap-hold-test` builds and runs the tests in `test/tap_hold/` with QMK's host test framework, against the checkout at `qmk config user.qmk_home`. It stages the test folder, `tap_hold.c`, `tap_hold.h` and the keymap's `config.h` under QMK's `.build/`, so the tests always run with the keymap's real timing settings. Pass `--gtest_filter='*Claude*'` to run a subset. The runner relies on QMK's internal `builddefs/build_test.mk`; after moving the pinned QMK commit, run it again. The host tests do not cover `keymap.c` itself. After flashing, check it by hand: typing `claude` straight after opening a herdr pane gives `claude`; holding `c` or `l` and pressing `a` with the left hand gives Cmd+A or Ctrl+A; a key-event viewer reports left-side modifiers for the dual-use keys above.
+`bin/tap-hold-test` builds and runs the tests in `test/tap_hold/` with QMK's host test framework, against the checkout at `qmk config user.qmk_home`. It stages the test folder, `tap_hold.c`, `tap_hold.h`, `macros.c`, `macros.h` and the keymap's `config.h` under QMK's `.build/`, so the tap-hold and macro tests always run with the keymap's real timing settings. Pass `--gtest_filter='*Claude*'` to run a subset. The runner relies on QMK's internal `builddefs/build_test.mk`; after moving the pinned QMK commit, run it again. The host tests do not cover `keymap.c` itself. After flashing, check it by hand: typing `claude` straight after opening a herdr pane gives `claude`; holding `c` or `l` and pressing `a` with the left hand gives Cmd+A or Ctrl+A; a key-event viewer reports left-side modifiers for the dual-use keys above.
 
 ## Worth opting into later
 
