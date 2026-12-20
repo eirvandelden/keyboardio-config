@@ -212,7 +212,7 @@ Not checked: keyboardio-config is C, with no Steep or rbs_rails.
 - Held for a second gives one F13+Space → `test/tap_hold/test_macros.cpp` `F13SpaceKeyHeldDoesNotRepeat`
 - Two presses give two F13+Space → `test/tap_hold/test_macros.cpp` `F13SpaceKeyEachPressSendsOnce`
 - Palm key held still gives F13+Space → `test/tap_hold/test_macros.cpp` `F13SpaceKeyWorksOnUpperLayer`
-- `-` held, then the key: `[F13]`, `[]`, `[F13]`, `[F13 Space]`, `[F13]`, `[]`, and no report on the `-` release → `test/tap_hold/test_macros.cpp` `F13SpaceKeyWhileF13HeldReleasesF13`
+- `-` held, then the key: the hold's `[F13]` first (before the key), then `[]`, `[F13]`, `[F13 Space]`, `[F13]`, `[]`, and no report on the `-` release → `test/tap_hold/test_macros.cpp` `F13SpaceKeyWhileF13HeldReleasesF13`
 - Home-row Cmd held gives Cmd+F13+Space → `test/tap_hold/test_macros.cpp` `F13SpaceKeyWithHeldCmdSendsCmd` (Cmd mod-tap on the right half, rows 2–3, held past `TAPPING_TERM`; F13+Space key on the left half, rows 0–1; expects `[LGUI]`, `[LGUI F13]`, `[LGUI F13 Space]`, `[LGUI F13]`, `[LGUI]`)
 - `(` still taps `(` and holds F13 → existing `test/tap_hold/test_tap_hold.cpp` `F13KeyTapTypesLeftParen`, `F13KeyHeldAloneSendsF13`
 - Glossary and guide name the F13+Space key → check: `grep -n -i "plain F13" GLOSSARY.md docs/qmk-migration.md` prints nothing
